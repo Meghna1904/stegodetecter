@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stego Extractor</title>
+    <style>
+        body {
+            background: #0f1117;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+            padding-top: 50px;
+        }
+        .box {
+            background: #1e222b;
+            padding: 30px;
+            width: 400px;
+            margin: auto;
+            border-radius: 10px;
+        }
+        input, select {
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 8px;
+        }
+        button {
+            padding: 10px;
+            background: #00c853;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+        .result {
+            margin-top: 20px;
+            background: #111;
+            padding: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Secure Stego Extractor</h1>
+
+<div class="box">
+
+<form method="POST" enctype="multipart/form-data">
+
+    <input type="file" name="image" required>
+
+    <input type="text" name="password" placeholder="Password (if used)">
+
+    <select name="method">
+        <option value="sequential">LSB Sequential</option>
+        <option value="random">LSB Random</option>
+    </select>
+
+    <button type="submit">Extract Message</button>
+
+</form>
+
+{% if result %}
+<div class="result">
+    <strong>Recovered Message:</strong><br>
+    {{ result }}
+</div>
+{% endif %}
+
+</div>
+
+</body>
+</html>

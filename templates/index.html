@@ -1,0 +1,22 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Steganographic Intent Detection</title>
+</head>
+<body>
+
+<h1>Steganographic Intent Detection System</h1>
+
+<form method="POST" enctype="multipart/form-data">
+    <input type="file" name="image" required>
+    <button type="submit">Analyze</button>
+</form>
+
+{% if result %}
+    <h2>Result: {{ result }}</h2>
+    <pre>{{ details }}</pre>
+{% endif %}
+
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stego Generator</title>
+    <style>
+        body {
+            background: #0f1117;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+            padding-top: 50px;
+        }
+        .box {
+            background: #1e222b;
+            padding: 30px;
+            width: 400px;
+            margin: auto;
+            border-radius: 10px;
+        }
+        input, textarea, select {
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 8px;
+        }
+        button {
+            padding: 10px;
+            background: #ff4b4b;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Secure Steganography Generator</h1>
+
+<div class="box">
+
+<form method="POST" enctype="multipart/form-data">
+
+    <input type="file" name="image" required>
+
+    <textarea name="message" placeholder="Enter secret message" required></textarea>
+
+    <input type="text" name="password" placeholder="Optional password">
+
+    <select name="method">
+        <option value="sequential">LSB Sequential</option>
+        <option value="random">LSB Random (Key-Based)</option>
+    </select>
+
+    <button type="submit">Generate Stego Image</button>
+
+</form>
+
+</div>
+
+</body>
+</html>

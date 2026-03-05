@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stego Malware Detection</title>
+
+    <style>
+        body {
+            background: #05070d;
+            color: #00ff9c;
+            font-family: "Segoe UI", Arial;
+            margin: 0;
+        }
+
+        /* 🔝 NAVBAR */
+        .navbar {
+            background: #0b0f19;
+            padding: 15px 30px;
+            border-bottom: 1px solid #00ff9c;
+            box-shadow: 0 0 10px rgba(0,255,156,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-title {
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 0 0 8px #00ff9c;
+        }
+
+        .nav-links a {
+            color: #00ff9c;
+            margin-left: 20px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .nav-links a:hover {
+            text-shadow: 0 0 10px #00ff9c;
+        }
+
+        .container {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .card {
+            background: #0b0f19;
+            border: 1px solid #00ff9c;
+            box-shadow: 0 0 20px rgba(0,255,156,0.15);
+            padding: 25px;
+            width: 420px;
+            margin: auto;
+            border-radius: 12px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background: #05070d;
+            border: 1px solid #00ff9c;
+            color: #00ff9c;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #00ff9c;
+            color: black;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: black;
+            color: #00ff9c;
+            border: 1px solid #00ff9c;
+        }
+
+        .result {
+            margin-top: 15px;
+            border: 1px solid #00ff9c;
+            padding: 10px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div class="nav-title">Stego Malware Detection</div>
+    <div class="nav-links">
+        <a href="/analyze">Analyze</a>
+        <a href="/embed">Embed</a>
+        <a href="/extract">Extract</a>
+    </div>
+</div>
+
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

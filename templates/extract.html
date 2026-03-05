@@ -1,0 +1,16 @@
+<h2>Extract Message</h2>
+
+<form method="POST" enctype="multipart/form-data">
+
+    <input type="file" name="image" required><br><br>
+
+    <input type="text" name="password" placeholder="Password (if any)"><br><br>
+
+    <button type="submit">Extract</button>
+
+</form>
+
+{% if extracted_message %}
+    <h3>Recovered Message:</h3>
+    <p>{{ extracted_message }}</p>
+{% endif %}

@@ -1,0 +1,87 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0f1117, #1c1f26);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    width: 500px;
+    text-align: center;
+}
+
+.title {
+    font-size: 40px;
+    color: #ff4b4b;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #aaa;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: #1e222b;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0px 10px 25px rgba(0,0,0,0.5);
+}
+
+input[type="file"] {
+    margin-bottom: 15px;
+    color: white;
+}
+
+button {
+    background-color: #ff4b4b;
+    border: none;
+    padding: 10px 20px;
+    color: white;
+    font-size: 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #ff1f1f;
+}
+
+.loading {
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+.hidden {
+    display: none;
+}
+
+.result {
+    margin-top: 20px;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.result.clean {
+    color: #00ff88;
+}
+
+.result.stego {
+    color: #ff4b4b;
+}
+
+.details {
+    margin-top: 15px;
+    text-align: left;
+    background: #0f1117;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    max-height: 150px;
+    overflow-y: auto;
+}
