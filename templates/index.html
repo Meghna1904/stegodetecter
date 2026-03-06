@@ -1,22 +1,122 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Steganographic Intent Detection</title>
-</head>
-<body>
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1>Intent Detection</h1>
+        <p>Upload an image to securely analyze it for hidden steganographic payloads or malicious intent.</p>
+    </div>
 
-<h1>Steganographic Intent Detection System</h1>
+    <form method="POST" enctype="multipart/form-data" id="upload-form">
+        <div class="form-group file-drop-area" id="drop-area">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <p class="file-msg">Drag & Drop an image here or <br><span>Browse files</span></p>
+            <input type="file" name="image" class="file-input" id="image-input" accept="image/*" required>
+        </div>
+        
+        <button type="submit" class="btn" id="submit-btn">
+            <i class="fa-solid fa-microscope"></i> Analyze Image
+        </button>
+    </form>
 
-<form method="POST" enctype="multipart/form-data">
-    <input type="file" name="image" required>
-    <button type="submit">Analyze</button>
-</form>
+    <!-- Loader (Hidden by default, can be controlled via JS) -->
+    <div class="loader-wrapper hidden" id="loading">
+        <div class="spinner"></div>
+        <div class="loader-text">Analyzing image signatures...</div>
+    </div>
 
-{% if result %}
-    <h2>Result: {{ result }}</h2>
-    <pre>{{ details }}</pre>
-{% endif %}
+    <!-- Results Block (Rendered directly via Flask context if no JS, or updated via JS) -->
+    {% if result %}
+        <div class="result-container" id="result-container">
+            <div class="result-badge {% if result == 'STEGO' %}stego{% else %}clean{% endif %}" id="result-badge">
+                {% if result == 'STEGO' %}
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                {% else %}
+                    <i class="fa-solid fa-check-circle"></i>
+                {% endif %}
+                <span id="result-text">{{ result }} DETECTED</span>
+            </div>
+            
+            <div class="terminal-window">
+                <div class="terminal-header">
+                    <div class="terminal-dot dot-red"></div>
+                    <div class="terminal-dot dot-yellow"></div>
+                    <div class="terminal-dot dot-green"></div>
+                </div>
+                <div class="terminal-body" id="details-text">{{ details }}</div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
 
-</body>
-</html>
+{% block extra_scripts %}
+<script>
+    // File upload drag & drop and name update logic
+    const dropArea = document.getElementById('drop-area');
+    const fileInput = document.getElementById('image-input');
+    const fileMsg = document.querySelector('.file-msg');
+    
+    // Highlight drop area when item is dragged over it
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight(e) {
+        dropArea.classList.add('dragover');
+    }
+
+    function unhighlight(e) {
+        dropArea.classList.remove('dragover');
+    }
+
+    // Handle dropped files
+    dropArea.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        fileInput.files = files;
+        updateFileName();
+    }
+
+    fileInput.addEventListener('change', updateFileName);
+
+    function updateFileName() {
+        if (fileInput.files.length > 0) {
+            const fileName = fileInput.files[0].name;
+            fileMsg.innerHTML = `<i class="fa-solid fa-file-image" style="font-size: 20px; color: var(--primary-color);"></i><br>Selected:<br><span>${fileName}</span>`;
+        } else {
+            fileMsg.innerHTML = `Drag & Drop an image here or <br><span>Browse files</span>`;
+        }
+    }
+
+    // Optional: add loading state on form submit before page reloads
+    const uploadForm = document.getElementById('upload-form');
+    if (uploadForm) {
+        uploadForm.addEventListener('submit', () => {
+            const loading = document.getElementById('loading');
+            const submitBtn = document.getElementById('submit-btn');
+            if (loading) loading.classList.remove('hidden');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...';
+                submitBtn.style.opacity = '0.7';
+                submitBtn.style.pointerEvents = 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

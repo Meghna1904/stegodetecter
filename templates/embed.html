@@ -1,20 +1,122 @@
-<h2>Embed Message</h2>
+{% extends "base.html" %}
 
-<form method="POST" enctype="multipart/form-data">
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1>Embed Message</h1>
+        <p>Hide your secret message securely within an image using advanced steganography algorithms.</p>
+    </div>
 
-    <input type="file" name="image" required><br><br>
+    <form method="POST" enctype="multipart/form-data" id="embed-form">
 
-    <textarea name="message" placeholder="Enter message" required></textarea><br><br>
+        <div class="form-group file-drop-area" id="drop-area">
+            <i class="fa-solid fa-image"></i>
+            <p class="file-msg">Drag & Drop carrier image or <br><span>Browse files</span></p>
+            <input type="file" name="image" class="file-input" id="image-input" accept="image/*" required>
+        </div>
 
-    <select name="method">
-        <option value="sequential">Sequential LSB</option>
-        <option value="2bit">2-Bit LSB</option>
-        <option value="rchannel">R Channel Only</option>
-        <option value="random">Random LSB</option>
-    </select><br><br>
+        <div class="form-group">
+            <label for="message"><i class="fa-solid fa-comment-dots"></i> Secret Message</label>
+            <textarea name="message" id="message" placeholder="Enter the sensitive text you wish to hide..."
+                required></textarea>
+        </div>
 
-    <input type="text" name="password" placeholder="Password (optional)"><br><br>
+        <div class="form-group">
+            <label for="method"><i class="fa-solid fa-microchip"></i> Steganography Method</label>
+            <select name="method" id="method">
+                <option value="sequential">Sequential LSB (Fast)</option>
+                <option value="2bit">2-Bit LSB (High Capacity)</option>
+                <option value="rchannel">Red Channel Only (Stealthy)</option>
+                <option value="random">Random LSB (Cryptographic)</option>
+            </select>
+        </div>
 
-    <button type="submit">Embed & Download</button>
+        <div class="form-group">
+            <label for="password"><i class="fa-solid fa-key"></i> Encryption Password (Optional)</label>
+            <input type="password" name="password" id="password" placeholder="Add an extra layer of security">
+        </div>
 
-</form>
+        <button type="submit" class="btn" id="submit-btn" style="margin-top: 10px;">
+            <i class="fa-solid fa-lock"></i> Embed & Download Image
+        </button>
+    </form>
+
+    <!-- Loader (Hidden by default) -->
+    <div class="loader-wrapper hidden" id="loading">
+        <div class="spinner"></div>
+        <div class="loader-text" style="color: #1d5dff;">Encrypting and generating payload...</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // File upload drag & drop and name update logic
+    const dropArea = document.getElementById('drop-area');
+    const fileInput = document.getElementById('image-input');
+    const fileMsg = document.querySelector('.file-msg');
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight(e) {
+        dropArea.classList.add('dragover');
+    }
+
+    function unhighlight(e) {
+        dropArea.classList.remove('dragover');
+    }
+
+    dropArea.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        fileInput.files = files;
+        updateFileName();
+    }
+
+    fileInput.addEventListener('change', updateFileName);
+
+    function updateFileName() {
+        if (fileInput.files.length > 0) {
+            const fileName = fileInput.files[0].name;
+            fileMsg.innerHTML = `<i class="fa-solid fa-file-image" style="font-size: 20px; color: var(--primary-color);"></i><br>Selected:<br><span>${fileName}</span>`;
+        } else {
+            fileMsg.innerHTML = `Drag & Drop carrier image or <br><span>Browse files</span>`;
+        }
+    }
+
+    const embedForm = document.getElementById('embed-form');
+    if (embedForm) {
+        embedForm.addEventListener('submit', () => {
+            const loading = document.getElementById('loading');
+            const submitBtn = document.getElementById('submit-btn');
+            if (loading) loading.classList.remove('hidden');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...';
+                // Note: The form will trigger a file download, so the page might not reload completely.
+                // We shouldn't disable the button permanently or it will get stuck.
+                setTimeout(() => {
+                    loading.classList.add('hidden');
+                    submitBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Embed & Download Image';
+                }, 3000);
+            }
+        });
+    }
+</script>
+{% endblock %}

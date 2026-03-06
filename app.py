@@ -8,7 +8,7 @@ import subprocess
 import re
 from PIL import Image
 from torchvision import transforms
-from flask import Flask, request, render_template, send_file
+from flask import Flask, request, render_template, send_file, jsonify
 from stego_system import StegoSystem
 
 stego_engine = StegoSystem()
@@ -270,6 +270,9 @@ def extract():
 
         extracted_message = stego_engine.auto_extract(filepath, password)
 
+        if request.headers.get("Accept") == "application/json":
+            return jsonify({"extracted_message": extracted_message})
+
     return render_template("extract.html",
                            extracted_message=extracted_message)
 
@@ -283,17 +286,24 @@ def home():
     if request.method == "POST":
 
         if "image" not in request.files:
+            if request.headers.get("Accept") == "application/json":
+                return jsonify({"error": "No file uploaded"}), 400
             return render_template("index.html", result="No file uploaded")
 
         file = request.files["image"]
 
         if file.filename == "":
+            if request.headers.get("Accept") == "application/json":
+                return jsonify({"error": "No file selected"}), 400
             return render_template("index.html", result="No file selected")
 
         filepath = os.path.join(app.config["UPLOAD_FOLDER"], file.filename)
         file.save(filepath)
 
         label, explanation = hybrid_predict(filepath)
+
+        if request.headers.get("Accept") == "application/json":
+            return jsonify({"verdict": label, "details": explanation})
 
         return render_template(
             "index.html",

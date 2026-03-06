@@ -1,16 +1,123 @@
-<h2>Extract Message</h2>
+{% extends "base.html" %}
 
-<form method="POST" enctype="multipart/form-data">
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1>Extract Message</h1>
+        <p>Recover hidden payloads from a carrier image.</p>
+    </div>
 
-    <input type="file" name="image" required><br><br>
+    <form method="POST" enctype="multipart/form-data" id="extract-form">
 
-    <input type="text" name="password" placeholder="Password (if any)"><br><br>
+        <div class="form-group file-drop-area" id="drop-area">
+            <i class="fa-solid fa-file-shield"></i>
+            <p class="file-msg">Drag & Drop suspected image or <br><span>Browse files</span></p>
+            <input type="file" name="image" class="file-input" id="image-input" accept="image/*" required>
+        </div>
 
-    <button type="submit">Extract</button>
+        <div class="form-group">
+            <label for="password"><i class="fa-solid fa-key"></i> Decryption Password (If applicable)</label>
+            <input type="password" name="password" id="password" placeholder="Enter password used during embedding...">
+        </div>
 
-</form>
+        <button type="submit" class="btn" id="submit-btn" style="margin-top: 10px;">
+            <i class="fa-solid fa-magnifying-glass-chart"></i> Extract Payload
+        </button>
+    </form>
 
-{% if extracted_message %}
-    <h3>Recovered Message:</h3>
-    <p>{{ extracted_message }}</p>
-{% endif %}
+    <!-- Loader -->
+    <div class="loader-wrapper hidden" id="loading">
+        <div class="spinner" style="border-left-color: #ff3366;"></div>
+        <div class="loader-text" style="color: #ff3366;">Scanning LSB channels...</div>
+    </div>
+
+    {% if extracted_message %}
+    <div class="result-container" style="margin-top: 30px; animation: fadeUp 0.5s ease;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+            <i class="fa-solid fa-unlock-keyhole" style="color: var(--primary-color); font-size: 20px;"></i>
+            <h3 style="margin: 0; color: var(--primary-color);">Payload Recovered Successfully</h3>
+        </div>
+
+        <div class="terminal-window" style="border-color: rgba(0, 255, 156, 0.3);">
+            <div class="terminal-header" style="background: rgba(0, 255, 156, 0.05);">
+                <div class="terminal-dot dot-red"></div>
+                <div class="terminal-dot dot-yellow"></div>
+                <div class="terminal-dot dot-green"></div>
+                <div
+                    style="margin-left: auto; font-family: 'Courier New', monospace; font-size: 11px; color: rgba(255,255,255,0.5);">
+                    stdout</div>
+            </div>
+            <div class="terminal-body" style="color: #fff; font-size: 15px;">{{ extracted_message }}</div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // File upload drag & drop and name update logic
+    const dropArea = document.getElementById('drop-area');
+    const fileInput = document.getElementById('image-input');
+    const fileMsg = document.querySelector('.file-msg');
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight(e) {
+        dropArea.classList.add('dragover');
+    }
+
+    function unhighlight(e) {
+        dropArea.classList.remove('dragover');
+    }
+
+    dropArea.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        fileInput.files = files;
+        updateFileName();
+    }
+
+    fileInput.addEventListener('change', updateFileName);
+
+    function updateFileName() {
+        if (fileInput.files.length > 0) {
+            const fileName = fileInput.files[0].name;
+            fileMsg.innerHTML = `<i class="fa-solid fa-file-image" style="font-size: 20px; color: var(--primary-color);"></i><br>Selected:<br><span>${fileName}</span>`;
+        } else {
+            fileMsg.innerHTML = `Drag & Drop suspected image or <br><span>Browse files</span>`;
+        }
+    }
+
+    const extractForm = document.getElementById('extract-form');
+    if (extractForm) {
+        extractForm.addEventListener('submit', () => {
+            const loading = document.getElementById('loading');
+            const submitBtn = document.getElementById('submit-btn');
+            if (loading) loading.classList.remove('hidden');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Decoding...';
+                submitBtn.style.opacity = '0.7';
+                submitBtn.style.pointerEvents = 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}
