@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import axios from 'axios';
 
 const Extract: React.FC = () => {
+    const [fileType, setFileType] = useState('image');
     const [file, setFile] = useState<File | null>(null);
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [extractedMessage, setExtractedMessage] = useState<string | null>(null);
     const [isDragOver, setIsDragOver] = useState(false);
+    const [copied, setCopied] = useState(false);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files.length > 0) {
@@ -32,16 +34,17 @@ const Extract: React.FC = () => {
         setExtractedMessage(null);
 
         const formData = new FormData();
-        formData.append('image', file);
+        formData.append('file', file);
         if (password) {
             formData.append('password', password);
         }
 
         try {
-            const res = await axios.post('/api/extract', formData, {
+            const res = await axios.post(`/api/extract/${fileType}`, formData, {
                 headers: { 'Accept': 'application/json' }
             });
-            setExtractedMessage(res.data.extracted_message || 'No payload found or incorrect password.');
+            setExtractedMessage(res.data.message || res.data.extracted_message || 'No payload found or incorrect password.');
+            setCopied(false);
         } catch (error) {
             setExtractedMessage(`Error during extraction: ${String(error)}`);
         } finally {
@@ -58,6 +61,20 @@ const Extract: React.FC = () => {
 
             <form onSubmit={handleSubmit} id="extract-form">
 
+                <div className="form-group">
+                    <label htmlFor="fileType"><i className="fa-solid fa-file"></i> Suspect File Type</label>
+                    <select
+                        name="fileType"
+                        id="fileType"
+                        value={fileType}
+                        onChange={(e) => { setFileType(e.target.value); setFile(null); setExtractedMessage(null); }}
+                    >
+                        <option value="image">Image</option>
+                        <option value="audio">Audio (.wav)</option>
+                        <option value="pdf">PDF</option>
+                    </select>
+                </div>
+
                 <div
                     className={`form-group file-drop-area ${isDragOver ? 'dragover' : ''}`}
                     onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
@@ -67,13 +84,13 @@ const Extract: React.FC = () => {
                     <i className="fa-solid fa-file-shield"></i>
                     {file ? (
                         <p className="file-msg">
-                            <i className="fa-solid fa-file-image" style={{ fontSize: '20px', color: 'var(--primary-color)' }}></i><br />
+                            <i className={`fa-solid ${fileType === 'image' ? 'fa-file-image' : fileType === 'audio' ? 'fa-file-audio' : 'fa-file-pdf'}`} style={{ fontSize: '20px', color: 'var(--primary-color)' }}></i><br />
                             Selected:<br /><span>{file.name}</span>
                         </p>
                     ) : (
-                        <p className="file-msg">Drag & Drop suspected image or <br /><span>Browse files</span></p>
+                        <p className="file-msg">Drag & Drop suspected {fileType} or <br /><span>Browse files</span></p>
                     )}
-                    <input type="file" name="image" className="file-input" accept="image/*" onChange={handleFileChange} required />
+                    <input type="file" name="file" className="file-input" accept={fileType === 'image' ? 'image/*' : fileType === 'audio' ? '.wav' : '.pdf'} onChange={handleFileChange} required />
                 </div>
 
                 <div className="form-group">
@@ -115,6 +132,36 @@ const Extract: React.FC = () => {
                             <div style={{ marginLeft: 'auto', fontFamily: '"Courier New", monospace', fontSize: '11px', color: 'rgba(255,255,255,0.5)' }}>stdout</div>
                         </div>
                         <div className="terminal-body" style={{ color: '#fff', fontSize: '15px' }}>{extractedMessage}</div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '10px', marginTop: '14px', alignItems: 'center' }}>
+                        <button
+                            onClick={() => {
+                                if (extractedMessage) {
+                                    navigator.clipboard.writeText(extractedMessage);
+                                    setCopied(true);
+                                    setTimeout(() => setCopied(false), 2000);
+                                }
+                            }}
+                            style={{
+                                padding: '10px 20px',
+                                borderRadius: '10px',
+                                border: '1px solid rgba(0, 225, 255, 0.3)',
+                                background: 'rgba(0, 225, 255, 0.08)',
+                                color: 'var(--primary-color)',
+                                cursor: 'pointer',
+                                fontSize: '13px',
+                                fontWeight: 600,
+                                transition: 'all 0.2s ease',
+                                fontFamily: "'Inter', sans-serif",
+                            }}
+                        >
+                            <i className={`fa-solid ${copied ? 'fa-check' : 'fa-copy'}`} style={{ marginRight: '6px' }}></i>
+                            {copied ? 'Copied!' : 'Copy to Clipboard'}
+                        </button>
+                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                            {extractedMessage?.length || 0} characters
+                        </span>
                     </div>
                 </div>
             )}

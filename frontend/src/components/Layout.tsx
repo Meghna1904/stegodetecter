@@ -18,9 +18,12 @@ const Layout: React.FC = () => {
                         StegoGuard
                     </NavLink>
                     <div className="nav-links">
-                        <NavLink to="/" className={({ isActive }) => isActive ? "active" : ""}>Analyze</NavLink>
+                        <NavLink to="/" end className={({ isActive }) => isActive ? "active" : ""}>Home</NavLink>
+                        <NavLink to="/analyze" className={({ isActive }) => isActive ? "active" : ""}>Analyze</NavLink>
                         <NavLink to="/embed" className={({ isActive }) => isActive ? "active" : ""}>Embed</NavLink>
                         <NavLink to="/extract" className={({ isActive }) => isActive ? "active" : ""}>Extract</NavLink>
+                        <NavLink to="/explain" className={({ isActive }) => isActive ? "active" : ""} style={{ color: '#ffbd2e' }}>⚡ XAI</NavLink>
+                        <NavLink to="/about" className={({ isActive }) => isActive ? "active" : ""}>About</NavLink>
                     </div>
                 </nav>
             </header>
