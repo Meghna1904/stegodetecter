@@ -1,0 +1,17 @@
+%============================= abstract.tex================================
+\chapter*{Abstract}%
+%\addcontentsline{toc}{chapter}{\numberline{}Abstract}%
+\addcontentsline{toc}{chapter}{Abstract}%
+
+\par Stegomalware is a type of malicious software hidden inside seemingly harmless files using steganography techniques. These files, commonly in formats like PNG, JPG, PDF, and WAV, can bypass traditional antivirus systems, which often fail to detect hidden payloads due to the lack of obvious signatures or behaviors. This project presents \textbf{StegoGuard}, a comprehensive stegomalware detection platform that supports multiple file types — images, PDFs, and audio — under a unified architecture.
+
+\par The proposed system uses a two-stage hybrid pipeline: (1) \textbf{Static Analysis}, which examines structural features such as entropy, pixel LSB distributions, PDF object graphs, and audio MFCCs using trained machine learning models (CNN, Random Forest, SVM, XGBoost); and (2) \textbf{Dynamic Analysis}, which simulates sandbox behavior by executing payload analysis and monitoring for indicators like network activity, process spawning, or data exfiltration. A final verdict is produced by combining both stage results, providing high recall even for files with statistical camouflage.
+
+\par Additionally, XAI techniques (Grad-CAM for images, SHAP for PDFs, LIME for audio) provide human-interpretable explanations for each detection result. A Chrome Browser Extension (Manifest V3) provides real-time endpoint protection by intercepting browser downloads and automatically deleting malicious files. The system achieves accuracy exceeding 92\% on image steganalysis and demonstrates strong multi-format detection performance.
+%\begin{flushright}
+%	\textit{}
+%\end{flushright}
+
+\thispagestyle{plain}
+%=======================================================================
+

@@ -9,6 +9,7 @@ Simulates a safe sandbox environment that:
 Supported checks:
   - Script/command injection detection
   - Network indicator analysis (URLs, IPs, domains, C2 patterns)
+  - DOCX-specific: macro/VBA, hidden text, custom XML payloads, external rels
   - File system operation indicators
   - Encoded payload detection (base64, hex shellcode)
   - Process/registry manipulation patterns
@@ -146,6 +147,87 @@ def extract_payload_audio(filepath: str) -> tuple:
         pass
 
     return payload_text, [("LSB_PAYLOAD", payload_text)] if len(payload_text) > 3 else []
+
+
+def extract_payload_docx(filepath: str) -> tuple:
+    """
+    Extract suspicious payloads from a DOCX file (which is a ZIP archive).
+    Looks for: stego comment markers, VBA/macro content, custom XML parts,
+    embedded objects, base64 attribute blobs, and external relationship targets.
+    """
+    import zipfile, re
+    text = ""
+    payloads = []
+
+    _STEGO_MARKER = b"<!--STEGO:"
+    _STEGO_END    = b":STEGO-->"
+
+    try:
+        with zipfile.ZipFile(filepath, 'r') as zf:
+            names = zf.namelist()
+
+            # 1) Stego comment payload (our own embed method)
+            try:
+                doc_xml = zf.read('word/document.xml')
+                text += doc_xml.decode(errors='ignore')
+                start = doc_xml.find(_STEGO_MARKER)
+                end   = doc_xml.find(_STEGO_END)
+                if start != -1 and end != -1:
+                    hex_payload = doc_xml[start + len(_STEGO_MARKER):end].decode(errors='ignore')
+                    payloads.append(("DOCX_STEGO_COMMENT", hex_payload))
+            except Exception:
+                pass
+
+            # 2) VBA / macro binary
+            for name in names:
+                if 'vbaProject' in name or name.endswith('.bin'):
+                    try:
+                        vba_data = zf.read(name).decode(errors='ignore')
+                        payloads.append(("VBA_MACRO", vba_data[:1000]))
+                        text += vba_data
+                    except Exception:
+                        pass
+
+            # 3) Custom XML parts
+            for name in names:
+                if name.startswith('customXml/'):
+                    try:
+                        cx = zf.read(name).decode(errors='ignore')
+                        payloads.append(("CUSTOM_XML", cx[:500]))
+                        text += cx
+                    except Exception:
+                        pass
+
+            # 4) Embedded objects
+            for name in names:
+                if '/embeddings/' in name:
+                    try:
+                        e_data = zf.read(name).decode(errors='ignore')
+                        payloads.append(("EMBEDDED_OBJECT", e_data[:500]))
+                        text += e_data
+                    except Exception:
+                        pass
+
+            # 5) All other XML parts (for pattern scanning)
+            for name in names:
+                if (name.endswith('.xml') or name.endswith('.rels')) and name != 'word/document.xml':
+                    try:
+                        text += zf.read(name).decode(errors='ignore')
+                    except Exception:
+                        pass
+
+            # 6) Long base64 attributes (embedded payload)
+            b64_attrs = re.findall(r'"([A-Za-z0-9+/]{40,}={0,2})"', text)
+            for b64 in b64_attrs[:3]:
+                payloads.append(("BASE64_ATTR", b64))
+
+    except zipfile.BadZipFile:
+        payloads.append(("CORRUPT_ZIP", "File is not a valid ZIP/DOCX archive — possibly obfuscated"))
+        text = ""
+    except Exception as exc:
+        text = str(exc)
+
+    return text, payloads
 
 
 def _calc_entropy(data: bytes) -> float:
@@ -313,6 +395,79 @@ def dynamic_analyze_audio(filepath: str) -> tuple:
     return result["verdict"], reason_text, result
 
 
+def dynamic_analyze_docx(filepath: str) -> tuple:
+    """
+    Full dynamic analysis for a DOCX file.
+    Primary: uses dynamic_docx_model.pkl via docx_stego.predict_docx_dynamic
+             (features: macro_presence, external_links, suspicious_keywords).
+    Fallback: generic sandbox payload analysis if model unavailable.
+    """
+    # ── Primary: trained dynamic model ───────────────────────────────────
+    try:
+        from docx_stego import predict_docx_dynamic
+        verdict, reason_text, dyn_feats = predict_docx_dynamic(filepath)
+
+        # Also run payload extraction to enrich findings
+        text, payloads = extract_payload_docx(filepath)
+        payload_notes = []
+        for ptype, pdata in payloads:
+            payload_notes.append(f"Extracted {ptype}: {len(str(pdata))} bytes")
+
+        if payload_notes:
+            reason_text = "; ".join(payload_notes) + "; " + reason_text
+            # If our own stego marker exists, force STEGO regardless of model
+            if any(p[0] == "DOCX_STEGO_COMMENT" for p in payloads):
+                verdict = "STEGO"
+
+        result = {
+            "verdict": verdict,
+            "threat_score": None,
+            "payload_count": len(payloads),
+            "findings": [],
+            "dynamic_features": dyn_feats,
+        }
+        return verdict, reason_text, result
+
+    except Exception as exc:
+        pass  # fall through to sandbox fallback
+
+    # ── Fallback: generic content sandbox ─────────────────────────────────
+    text, payloads = extract_payload_docx(filepath)
+    result = sandbox_analyze(text, payloads)
+
+    _DOCX_WEIGHTS = {
+        "DOCX_STEGO_COMMENT": 5.0,
+        "VBA_MACRO":          4.5,
+        "CUSTOM_XML":         2.0,
+        "EMBEDDED_OBJECT":    3.0,
+        "BASE64_ATTR":        2.5,
+        "CORRUPT_ZIP":        3.0,
+    }
+    extra_score = sum(_DOCX_WEIGHTS.get(p[0], 1.5) for p in payloads)
+    result["threat_score"] = round(result["threat_score"] + extra_score, 1)
+    if result["threat_score"] >= 4.0:
+        result["verdict"] = "STEGO"
+
+    reasons = [f"Extracted {ptype}: {len(str(pdata))} bytes" for ptype, pdata in payloads]
+    for finding in result["findings"]:
+        reasons.append(
+            f"{finding['category']}: {finding['description']} "
+            f"(\u00d7{finding['count']}, e.g. {finding['matches'][0][:50]})"
+        )
+
+    if not reasons:
+        reason_text = (
+            "No stego comment markers, VBA macros, custom XML payloads, or external OLE objects found. "
+            "No script, network, or persistence indicators detected."
+        )
+    else:
+        reason_text = "; ".join(reasons) + f". [Threat Score: {result['threat_score']}]"
+
+    return result["verdict"], reason_text, result
+
+
+
+
 def _get_lsb_stats(filepath: str) -> dict:
     """Get LSB statistical properties of audio samples."""
     try:
@@ -343,7 +498,7 @@ def _get_lsb_stats(filepath: str) -> dict:
 if __name__ == "__main__":
     import sys
     if len(sys.argv) < 3:
-        print("Usage: python sandbox_sim.py <pdf|audio> <filepath>")
+        print("Usage: python sandbox_sim.py <pdf|audio|docx> <filepath>")
         sys.exit(1)
 
     ftype = sys.argv[1]
@@ -353,6 +508,8 @@ if __name__ == "__main__":
         verdict, reason, result = dynamic_analyze_pdf(fpath)
     elif ftype == "audio":
         verdict, reason, result = dynamic_analyze_audio(fpath)
+    elif ftype == "docx":
+        verdict, reason, result = dynamic_analyze_docx(fpath)
     else:
         print(f"Unknown type: {ftype}")
         sys.exit(1)

@@ -291,3 +291,100 @@ def compute_lime_audio(rf_model, mfcc_features: np.ndarray) -> tuple[str, list[s
     except Exception as e:
         import traceback; traceback.print_exc()
         return "", [f"LIME analysis failed: {e}"]
+
+
+# ─────────────────────────────────────────────────────────────────────
+# SHAP for DOCX structural RF model
+# ─────────────────────────────────────────────────────────────────────
+
+def compute_shap_docx(rf_model, feature_dict: dict) -> tuple:
+    """
+    Returns:
+        chart_b64 : base-64 PNG bar chart of SHAP feature contributions
+        findings  : human-readable list
+    """
+    try:
+        import shap
+        from docx_stego import FEATURE_NAMES
+
+        # Ensure all expected columns are present
+        for col in FEATURE_NAMES:
+            if col not in feature_dict:
+                feature_dict[col] = 0
+
+        X = pd.DataFrame([feature_dict])[FEATURE_NAMES]
+
+        explainer = shap.TreeExplainer(rf_model)
+        shap_vals = shap.TreeExplainer(rf_model).shap_values(X)
+
+        # Normalise SHAP output (same logic as compute_shap_pdf)
+        sv: np.ndarray
+        if isinstance(shap_vals, list):
+            arr = np.array(shap_vals[1] if len(shap_vals) > 1 else shap_vals[0])
+            sv = arr[0] if arr.ndim == 2 else arr.flatten()
+        else:
+            arr = np.array(shap_vals)
+            if arr.ndim == 3:
+                sv = arr[0, :, 1]
+            elif arr.ndim == 2:
+                sv = arr[0]
+            else:
+                sv = arr.flatten()
+
+        sv = sv.astype(float)
+        feature_names = list(FEATURE_NAMES)
+        sorted_idx = np.argsort(np.abs(sv))[::-1][:10]  # top-10
+
+        fig, ax = plt.subplots(figsize=(8, 4))
+        fig.patch.set_facecolor('#0d121c')
+        ax.set_facecolor('#0d121c')
+        colors = ['#ff3366' if float(sv[i]) > 0 else '#00e1ff' for i in sorted_idx]
+        ax.barh(
+            [feature_names[i] for i in sorted_idx[::-1]],
+            [float(sv[i]) for i in sorted_idx[::-1]],
+            color=[colors[len(sorted_idx) - 1 - j] for j in range(len(sorted_idx))],
+            edgecolor='none', height=0.6
+        )
+        ax.axvline(0, color='white', alpha=0.2, linewidth=0.8)
+        ax.set_xlabel("SHAP Value (contribution to Stego prediction)", color='#a0aec0', fontsize=9)
+        ax.tick_params(colors='#a0aec0', labelsize=8.5)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        ax.set_title("DOCX Structural Feature Contributions (SHAP)", color='white', fontweight='bold', fontsize=12)
+        plt.tight_layout()
+
+        buf = io.BytesIO()
+        fig.savefig(buf, format='png', dpi=120, bbox_inches='tight', facecolor=fig.get_facecolor())
+        plt.close(fig)
+        chart_b64 = base64.b64encode(buf.getvalue()).decode("utf-8")
+
+        # Human-readable findings
+        top_feature = feature_names[sorted_idx[0]]
+        top_val = float(sv[sorted_idx[0]])
+        findings = [
+            f"📊 SHAP analysis used the DOCX Random Forest with {len(feature_names)} structural features.",
+            f"🔑 Most influential feature: `{top_feature}` (SHAP={top_val:+.3f}).",
+        ]
+        positive = [feature_names[i] for i in sorted_idx if float(sv[i]) > 0]
+        if positive:
+            findings.append(f"🔴 Stego-pushing features: {', '.join(positive[:4])}.")
+        negative = [feature_names[i] for i in sorted_idx if float(sv[i]) < 0]
+        if negative:
+            findings.append(f"🟢 Clean-pushing features: {', '.join(negative[:4])}.")
+
+        # Extra interpretive context
+        if 'hidden_text_markers' in positive:
+            findings.append("⚠️  Hidden text (w:vanish) is a strong indicator of payload concealment.")
+        if 'extra_field_total_bytes' in positive:
+            findings.append("⚠️  Excess ZIP extra-field bytes suggest metadata-channel steganography.")
+        if 'max_attr_entropy' in positive:
+            findings.append("⚠️  High XML attribute entropy may indicate a base64-encoded payload.")
+        if 'has_macros' in positive or 'has_vba' in positive:
+            findings.append("🚨  VBA/macro presence is a critical stegomalware delivery indicator.")
+
+        return chart_b64, findings
+
+    except Exception as e:
+        import traceback; traceback.print_exc()
+        return "", [f"SHAP (DOCX) analysis failed: {e}"]
+

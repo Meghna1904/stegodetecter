@@ -65,6 +65,7 @@ const Home: React.FC = () => {
                         <option value="image">Image</option>
                         <option value="audio">Audio (.wav)</option>
                         <option value="pdf">PDF</option>
+                        <option value="docx">DOCX (Word)</option>
                     </select>
                 </div>
 
@@ -77,17 +78,17 @@ const Home: React.FC = () => {
                     <i className="fa-solid fa-cloud-arrow-up"></i>
                     {file ? (
                         <p className="file-msg">
-                            <i className={`fa-solid ${fileType === 'image' ? 'fa-file-image' : fileType === 'audio' ? 'fa-file-audio' : 'fa-file-pdf'}`} style={{ fontSize: '20px', color: 'var(--primary-color)' }}></i><br />
+                            <i className={`fa-solid ${fileType === 'image' ? 'fa-file-image' : fileType === 'audio' ? 'fa-file-audio' : fileType === 'docx' ? 'fa-file-word' : 'fa-file-pdf'}`} style={{ fontSize: '20px', color: 'var(--primary-color)' }}></i><br />
                             Selected:<br /><span>{file.name}</span>
                         </p>
                     ) : (
                         <p className="file-msg">Drag & Drop a {fileType} here or <br /><span>Browse files</span></p>
                     )}
-                    <input type="file" name="file" className="file-input" accept={fileType === 'image' ? 'image/*' : fileType === 'audio' ? '.wav' : '.pdf'} onChange={handleFileChange} required />
+                    <input type="file" name="file" className="file-input" accept={fileType === 'image' ? 'image/*' : fileType === 'audio' ? '.wav' : fileType === 'docx' ? '.docx' : '.pdf'} onChange={handleFileChange} required />
                 </div>
 
                 <button type="submit" className="btn" disabled={loading || !file}>
-                    {loading ? <><i className="fa-solid fa-circle-notch fa-spin"></i> Analyzing {fileType === 'image' ? 'Image Signatures' : fileType === 'audio' ? 'Audio Patterns' : 'PDF Structure'}...</> : <><i className="fa-solid fa-microscope"></i> Initiate Deep Scan</>}
+                    {loading ? <><i className="fa-solid fa-circle-notch fa-spin"></i> Analyzing {fileType === 'image' ? 'Image Signatures' : fileType === 'audio' ? 'Audio Patterns' : fileType === 'docx' ? 'Document Structure' : 'PDF Structure'}...</> : <><i className="fa-solid fa-microscope"></i> Initiate Deep Scan</>}
                 </button>
             </form>
 
@@ -95,7 +96,7 @@ const Home: React.FC = () => {
                 <div className="loader-wrapper">
                     <div className="spinner"></div>
                     <div className="loader-text">
-                        {fileType === 'image' ? 'Extracting structural entropy...' : fileType === 'audio' ? 'Analyzing spectral frequencies...' : 'Scanning PDF structure & EOF markers...'}
+                        {fileType === 'image' ? 'Extracting structural entropy...' : fileType === 'audio' ? 'Analyzing spectral frequencies...' : fileType === 'docx' ? 'Scanning DOCX XML layers & macros...' : 'Scanning PDF structure & EOF markers...'}
                     </div>
                 </div>
             )}

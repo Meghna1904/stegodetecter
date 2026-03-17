@@ -72,6 +72,7 @@ const Extract: React.FC = () => {
                         <option value="image">Image</option>
                         <option value="audio">Audio (.wav)</option>
                         <option value="pdf">PDF</option>
+                        <option value="docx">DOCX (Word)</option>
                     </select>
                 </div>
 
@@ -84,13 +85,13 @@ const Extract: React.FC = () => {
                     <i className="fa-solid fa-file-shield"></i>
                     {file ? (
                         <p className="file-msg">
-                            <i className={`fa-solid ${fileType === 'image' ? 'fa-file-image' : fileType === 'audio' ? 'fa-file-audio' : 'fa-file-pdf'}`} style={{ fontSize: '20px', color: 'var(--primary-color)' }}></i><br />
+                            <i className={`fa-solid ${fileType === 'image' ? 'fa-file-image' : fileType === 'audio' ? 'fa-file-audio' : fileType === 'docx' ? 'fa-file-word' : 'fa-file-pdf'}`} style={{ fontSize: '20px', color: 'var(--primary-color)' }}></i><br />
                             Selected:<br /><span>{file.name}</span>
                         </p>
                     ) : (
                         <p className="file-msg">Drag & Drop suspected {fileType} or <br /><span>Browse files</span></p>
                     )}
-                    <input type="file" name="file" className="file-input" accept={fileType === 'image' ? 'image/*' : fileType === 'audio' ? '.wav' : '.pdf'} onChange={handleFileChange} required />
+                    <input type="file" name="file" className="file-input" accept={fileType === 'image' ? 'image/*' : fileType === 'audio' ? '.wav' : fileType === 'docx' ? '.docx' : '.pdf'} onChange={handleFileChange} required />
                 </div>
 
                 <div className="form-group">

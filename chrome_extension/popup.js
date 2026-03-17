@@ -20,13 +20,10 @@ document.addEventListener("DOMContentLoaded", () => {
     // Check API Status
     async function checkApiStatus() {
         try {
-            // A simple GET request to the local Flask server to check if it's up
-            // (We assume the server handles GET / or we can just fetch some known route,
-            // or we just try a POST to /api/predict/image with no file and expect a 400 not a Network Error)
-            const res = await fetch("http://127.0.0.1:5000/api/predict/image", { method: "POST" });
+            // Check if the backend is online using the silent health route
+            const res = await fetch("http://127.0.0.1:5000/api/health", { method: "GET" });
 
-            // If we get a response (even a 400 Bad Request because of missing file), the server is online
-            if (res.ok || res.status === 400) {
+            if (res.ok) {
                 statusBadge.textContent = "API ONLINE";
                 statusBadge.className = "status-badge";
             } else {

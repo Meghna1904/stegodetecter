@@ -23,71 +23,194 @@ function getFileType(filename) {
     if (['png', 'jpg', 'jpeg'].includes(ext)) return 'image';
     if (['wav', 'mp3'].includes(ext)) return 'audio';
     if (['pdf'].includes(ext)) return 'pdf';
+    if (['docx', 'doc'].includes(ext)) return 'docx';   // ← NEW
     return null;
 }
 
-// 1. Wait for the download to complete, then scan the local file on disk
+// ─── Download listener ───────────────────────────────────────────────────────
 chrome.downloads.onChanged.addListener((delta) => {
     if (!isExtensionEnabled) return;
 
-    // We only care when a download finishes successfully
     if (delta.state && delta.state.current === "complete") {
-
-        // Fetch the full download item details to get the final absolute filename
         chrome.downloads.search({ id: delta.id }, async (results) => {
             if (!results || results.length === 0) return;
             const downloadItem = results[0];
-
-            // In Chrome, 'filename' is the absolute path on the user's OS
             const absolutePath = downloadItem.filename;
             if (!absolutePath) return;
 
             const fileType = getFileType(absolutePath);
-            if (!fileType) return; // Not a supported file type
+            if (!fileType) return;
 
-            console.log(`[StegoGuard] Download complete. Scanning local file: ${absolutePath}`);
+            console.log(`[StegoGuard] Download complete. Scanning: ${absolutePath}`);
 
             try {
-                // Send the local absolute path to the Python backend to scan directly from disk!
                 const apiRes = await fetch("http://127.0.0.1:5000/api/scan_local", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        path: absolutePath,
-                        type: fileType
-                    })
+                    body: JSON.stringify({ path: absolutePath, type: fileType })
                 });
 
                 if (!apiRes.ok) {
-                    const errText = await apiRes.text();
-                    console.warn("[StegoGuard] Local scan API error:", errText);
+                    console.warn("[StegoGuard] API error:", await apiRes.text());
                     return;
                 }
 
                 const result = await apiRes.json();
                 const verdict = result.verdict ? result.verdict.toUpperCase() : "CLEAN";
-                const wasDeleted = result.deleted === true;
+                const filename = absolutePath.split(/[\\\/]/).pop();
 
                 if (verdict === "STEGO" || verdict === "MALICIOUS" || verdict === "SUSPICIOUS") {
-                    console.warn(`[StegoGuard] BLOCKED/DELETED: ${absolutePath} -> ${verdict}`);
-                    const actionText = wasDeleted ? "deleted from your computer" : "flagged";
-                    showNotification(
-                        "Stegomalware Blocked!",
-                        `StegoGuard detected a threat and ${actionText}:\n${absolutePath.split(/[\\/]/).pop()}`
-                    );
-                    showInScreenAlert(absolutePath.split(/[\\/]/).pop(), verdict, actionText);
-                    logBlockedFile(absolutePath.split(/[\\/]/).pop(), verdict, fileType);
+                    console.warn(`[StegoGuard] THREAT DETECTED: ${filename} → ${verdict}`);
+
+                    // Show the confirmation modal — user decides Keep or Delete
+                    showConfirmModal(filename, verdict, absolutePath, delta.id);
+                    logBlockedFile(filename, verdict, fileType);
                 } else {
-                    console.log(`[StegoGuard] FILE IS CLEAN: ${absolutePath}`);
+                    console.log(`[StegoGuard] CLEAN: ${absolutePath}`);
                 }
 
             } catch (err) {
-                console.error("[StegoGuard] Scan failed entirely:", err);
+                console.error("[StegoGuard] Scan failed:", err);
             }
         });
     }
 });
 
+// ─── Confirmation modal (Keep / Delete) ──────────────────────────────────────
+function showConfirmModal(filename, verdict, absolutePath, downloadId) {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        if (!tabs || tabs.length === 0) return;
+
+        chrome.scripting.executeScript({
+            target: { tabId: tabs[0].id },
+            func: (fname, vdict, fpath, dlId) => {
+                // Remove any existing modal
+                const existing = document.getElementById("stego-guard-alert-modal");
+                if (existing) existing.remove();
+
+                const isSusp = vdict === "SUSPICIOUS";
+                const color  = isSusp ? "#ffbd2e" : "#ff3366";
+                const glow   = isSusp ? "rgba(255,189,46,0.35)" : "rgba(255,51,102,0.35)";
+                const icon   = isSusp ? "⚠️" : "🚨";
+                const label  = isSusp ? "SUSPICIOUS" : "STEGOMALWARE DETECTED";
+
+                const overlay = document.createElement("div");
+                overlay.id = "stego-guard-alert-modal";
+                Object.assign(overlay.style, {
+                    position: "fixed", top: "0", left: "0",
+                    width: "100vw", height: "100vh",
+                    backgroundColor: "rgba(0,0,0,0.88)",
+                    zIndex: "2147483647",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    backdropFilter: "blur(6px)",
+                    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+                });
+
+                overlay.innerHTML = `
+                    <div style="
+                        background: #0d1117;
+                        border: 1px solid ${color};
+                        border-radius: 20px;
+                        padding: 36px 32px;
+                        max-width: 440px;
+                        width: 90%;
+                        text-align: center;
+                        box-shadow: 0 0 60px ${glow};
+                        animation: sgPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+                    ">
+                        <style>
+                            @keyframes sgPop {
+                                from { transform: scale(0.85); opacity: 0; }
+                                to   { transform: scale(1);    opacity: 1; }
+                            }
+                            #sg-keep-btn:hover  { opacity: 0.8; }
+                            #sg-delete-btn:hover { opacity: 0.8; }
+                        </style>
+
+                        <div style="font-size: 52px; margin-bottom: 12px;">${icon}</div>
+
+                        <h2 style="
+                            color: #fff; margin: 0 0 6px 0;
+                            font-size: 22px; font-weight: 800; letter-spacing: -0.3px;
+                        ">Threat Detected!</h2>
+
+                        <div style="
+                            color: ${color}; font-weight: 800; font-size: 12px;
+                            text-transform: uppercase; letter-spacing: 1.5px;
+                            margin-bottom: 18px;
+                            padding: 5px 14px;
+                            background: ${color}18;
+                            border: 1px solid ${color}50;
+                            border-radius: 20px;
+                            display: inline-block;
+                        ">${label}</div>
+
+                        <p style="color: #c9d1d9; font-size: 14px; line-height: 1.6; margin-bottom: 18px;">
+                            StegoGuard found a hidden payload in the file below.
+                            <br>Do you want to <b style="color:#ff3366;">delete it</b> or keep it anyway?
+                        </p>
+
+                        <div style="
+                            background: rgba(255,255,255,0.04);
+                            padding: 10px 14px; border-radius: 10px;
+                            font-family: monospace; font-size: 13px;
+                            color: #8b949e; word-break: break-all;
+                            border: 1px solid rgba(255,255,255,0.08);
+                            margin-bottom: 26px; text-align: left;
+                        ">
+                            📄 ${fname}
+                        </div>
+
+                        <div style="display: flex; gap: 12px;">
+                            <button id="sg-delete-btn" style="
+                                flex: 1;
+                                background: #ff3366;
+                                color: #fff; border: none;
+                                padding: 13px 0; border-radius: 10px;
+                                font-weight: 800; font-size: 14px;
+                                cursor: pointer; transition: opacity 0.2s;
+                            ">🗑️ Delete File</button>
+
+                            <button id="sg-keep-btn" style="
+                                flex: 1;
+                                background: rgba(255,255,255,0.07);
+                                color: #c9d1d9;
+                                border: 1px solid rgba(255,255,255,0.15);
+                                padding: 13px 0; border-radius: 10px;
+                                font-weight: 700; font-size: 14px;
+                                cursor: pointer; transition: opacity 0.2s;
+                            ">⚠️ Keep Anyway</button>
+                        </div>
+
+                        <p style="margin-top: 14px; font-size: 11px; color: #484f58;">
+                            Keeping this file may put your system at risk.
+                        </p>
+                    </div>
+                `;
+
+                document.body.appendChild(overlay);
+
+                // Delete → ask backend to delete the file, then dismiss
+                document.getElementById("sg-delete-btn").onclick = () => {
+                    fetch("http://127.0.0.1:5000/api/delete_file", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ path: fpath })
+                    }).catch(() => {});
+                    overlay.remove();
+                };
+
+                // Keep → just dismiss
+                document.getElementById("sg-keep-btn").onclick = () => {
+                    overlay.remove();
+                };
+            },
+            args: [filename, verdict, absolutePath, downloadId]
+        }).catch(err => console.warn("[StegoGuard] Could not inject modal:", err));
+    });
+}
+
+// ─── Notification (OS-level) ──────────────────────────────────────────────────
 function showNotification(title, message) {
     chrome.notifications.create({
         type: 'basic',
@@ -98,66 +221,14 @@ function showNotification(title, message) {
     });
 }
 
-function showInScreenAlert(filename, verdict, actionText) {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        if (!tabs || tabs.length === 0) return;
-
-        chrome.scripting.executeScript({
-            target: { tabId: tabs[0].id },
-            func: (fname, vdict, atext) => {
-                const div = document.createElement("div");
-                div.id = "stego-guard-alert-modal";
-                Object.assign(div.style, {
-                    position: "fixed", top: "0", left: "0", width: "100vw", height: "100vh",
-                    backgroundColor: "rgba(0,0,0,0.85)", zIndex: "2147483647",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    backdropFilter: "blur(5px)", fontFamily: "system-ui, -apple-system, sans-serif"
-                });
-
-                const isSusp = vdict === "SUSPICIOUS";
-                const color = isSusp ? "#ffbd2e" : "#ff3366";
-                const icon = isSusp ? "⚠️" : "🚨";
-
-                div.innerHTML = `
-                    <div style="background: #0d1117; border: 1px solid ${color}; border-radius: 16px; padding: 32px; max-width: 400px; text-align: center; box-shadow: 0 0 40px ${color}40; animation: popupAnim 0.3s ease-out">
-                        <style>
-                            @keyframes popupAnim { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-                        </style>
-                        <div style="font-size: 48px; margin-bottom: 16px;">${icon}</div>
-                        <h2 style="color: #fff; margin: 0 0 8px 0; font-size: 24px; font-weight: 800;">Stego Threat Blocked!</h2>
-                        <div style="color: ${color}; font-weight: 800; font-size: 14px; text-transform: uppercase; margin-bottom: 20px; padding: 6px 14px; background: ${color}15; border-radius: 20px; display: inline-block;">
-                            ${vdict} DETECTED
-                        </div>
-                        <p style="color: #c9d1d9; font-size: 15px; line-height: 1.5; margin-bottom: 24px;">
-                            StegoGuard detected a hidden payload and <b>${atext}</b> to protect your system.
-                        </p>
-                        <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; font-family: monospace; font-size: 13px; color: #8b949e; word-break: break-all; margin-bottom: 24px; border: 1px solid rgba(255,255,255,0.1);">
-                            📄 ${fname}
-                        </div>
-                        <button id="stegoguard-dismiss-btn" style="background: ${color}; color: #000; border: none; padding: 14px 24px; border-radius: 8px; font-weight: 800; font-size: 15px; cursor: pointer; width: 100%; transition: opacity 0.2s;">
-                            Got it, stay safe
-                        </button>
-                    </div>
-                `;
-
-                document.body.appendChild(div);
-                document.getElementById("stegoguard-dismiss-btn").onclick = () => div.remove();
-            },
-            args: [filename, verdict, actionText]
-        }).catch(err => console.warn("[StegoGuard] Could not inject modal:", err));
-    });
-}
-
+// ─── Persist blocked file log ─────────────────────────────────────────────────
 function logBlockedFile(filename, verdict, type) {
     chrome.storage.local.get(["blockedLogs"], (res) => {
         const logs = res.blockedLogs || [];
         logs.unshift({
-            filename,
-            verdict,
-            type,
+            filename, verdict, type,
             timestamp: new Date().toISOString()
         });
-        // Keep only last 20
         chrome.storage.local.set({ blockedLogs: logs.slice(0, 20) });
     });
 }

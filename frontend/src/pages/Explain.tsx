@@ -104,8 +104,8 @@ const Explain: React.FC = () => {
         }
     };
 
-    const accept = fileType === 'image' ? 'image/*' : fileType === 'audio' ? '.wav' : '.pdf';
-    const icon = fileType === 'image' ? 'fa-file-image' : fileType === 'audio' ? 'fa-file-audio' : 'fa-file-pdf';
+    const accept = fileType === 'image' ? 'image/*' : fileType === 'audio' ? '.wav' : fileType === 'docx' ? '.docx' : '.pdf';
+    const icon = fileType === 'image' ? 'fa-file-image' : fileType === 'audio' ? 'fa-file-audio' : fileType === 'docx' ? 'fa-file-word' : 'fa-file-pdf';
     const methodLabel = fileType === 'image' ? 'Grad-CAM' : fileType === 'audio' ? 'LIME' : 'SHAP';
 
     return (
@@ -138,6 +138,7 @@ const Explain: React.FC = () => {
                         <option value="image">🖼️  Image — Grad-CAM Heatmap</option>
                         <option value="audio">🎵  Audio (.wav) — LIME Feature Analysis</option>
                         <option value="pdf">📄  PDF — SHAP Feature Importance</option>
+                        <option value="docx">📝  DOCX (Word) — SHAP Feature Importance</option>
                     </select>
                 </div>
 
@@ -175,7 +176,8 @@ const Explain: React.FC = () => {
                     <div className="loader-text" style={{ color: '#ffbd2e' }}>
                         {fileType === 'image' ? 'Computing Grad-CAM activation maps...'
                             : fileType === 'audio' ? 'Running LIME tabular explanation...'
-                                : 'Computing SHAP TreeExplainer values...'}
+                                : fileType === 'docx' ? 'Computing SHAP structural feature values...'
+                                    : 'Computing SHAP TreeExplainer values...'}
                     </div>
                 </div>
             )}

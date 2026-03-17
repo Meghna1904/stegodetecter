@@ -1,0 +1,942 @@
+STEGOMALWARE DETECTION
+A PROJECT REPORT
+submitted by
+ANEETA SHERLY JOSE(PKD22CS015)
+ARYA V P(PKD22CS021)
+DIYA ROSE JOJI(PKD22CS030)
+MEGHNA C SURESH(PKD22CS041)
+to
+the APJ Abdul Kalam Technological University
+in partial fulfilment of the requirements for the award of the Degree
+of
+Bachelor of Technology
+in
+Computer Science and Engineering
+Department of Computer Science and Engineering
+Government Engineering College Palakkad
+Sreekrishnapuram, Palakkad-678633
+OCTOBER 2025
+
+====PAGE====
+
+STEGOMALWARE DETECTION
+A PROJECT REPORT
+submitted by
+ANEETA SHERLY JOSE(PKD22CS015)
+ARYA V P(PKD22CS021)
+DIYA ROSE JOJI(PKD22CS030)
+MEGHNA C SURESH(PKD22CS041)
+to
+the APJ Abdul Kalam Technological University
+in partial fulfilment of the requirements for the award of the Degree
+of
+Bachelor of Technology
+in
+Computer Science and Engineering
+Department of Computer Science and Engineering
+Government Engineering College Palakkad
+Sreekrishnapuram, Palakkad-678633
+OCTOBER 2025
+
+====PAGE====
+
+DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING
+GOVERNMENT ENGINEERING COLLEGE PALAKKAD
+SREEKRISHNAPURAM, PALAKKAD – 678633
+CERTIFICATE
+This is to certify that the report entitled “STEGOMALWARE DETECTION”
+submitted byANEETA SHERLY JOSE (PKD22CS015),ARYA V P (PKD22CS021),
+DIYA ROSE JOJI (PKD22CS030), andMEGHNA C SURESH (PKD22CS041), to
+the APJ Abdul Kalam Technological University in partial fulfilment of the requirements
+for the award of the Degree of Bachelor of Technology in Computer Science and Engi-
+neering is a bonafide record of the project work carried out by them under our guidance
+and supervision. This report in any form has not been submitted to any other University
+or Institute for any purpose.
+GUIDE
+LIJI L DOMINIC
+Assistant Professor
+Dept. of Computer Science and
+EngineeringHEAD OF THE DEPARTMENT
+NASEER C
+Associate Professor
+Dept. of Computer Science and
+Engineering
+PROJECT COORDINATOR
+Dr. PRINCY ANN THOMAS
+Assistant Professor
+Dept. of Computer Science and
+Engineering
+
+====PAGE====
+
+DECLARATION
+We hereby declare that the project report entitled ”STEGOMALWARE DETEC-
+TION” submitted by us to the APJ Abdul Kalam Technological University during the
+academic year 2025-26 in partial fulfilment of the requirements for the award of Degree
+of Bachelor of Technology in Department of Computer Science and Engineering is a
+record of bonafide project work carried out by us under the guidance and supervision
+of LIJI L DOMINIC, Assistant Professor, Department of Computer Science and Engi-
+neering. We further declare that the work reported in this project has not been submitted
+and will not be submitted, either in part or in full, for the award of any other degree or
+diploma in this institute or any other University.
+ANEETA SHERLY JOSE (PKD22CS015)
+ARYA V P (PKD22CS021)
+DIYA ROSE JOJI (PKD22CS030)
+MEGHNA C SURESH (PKD22CS041)
+Place: Sreekrishnapuram
+Date: October 21, 2025
+
+====PAGE====
+
+i
+ACKNOWLEDGEMENT
+Many noble hearts contributed immense inspiration and support for the successful com-
+pletion of the project. We are unable to express our gratitude in words to such individ-
+uals.
+We would like to express our deep regard to Dr RAMESH BABU, Principal, Gov-
+ernment Engineering College, Palakkad, for providing facilities throughout the works
+of our project.
+We take this opportunity to express our profound gratitude to NASEER C,Associate
+Professor, Head of the Department, Department of Computer Science and Engineering,
+Government Engineering College, Palakkad, for providing permission and availing all
+required facilities for undertaking the project in a systematic way. We are extremely
+grateful to LIJI L DOMINIC, Assistant Professor, Department of Computer Science
+and Engineering, Government Engineering College, Palakkad, who guided us with his
+kind, ordinal and valuable suggestions. We pay our deep sense of gratitude to Dr.
+PRINCY ANN THOMAS project coordinator, Department of Computer Science and
+Engineering, Government Engineering College, Palakkad, for their valuable guidance,
+keen interest and encouragement at various stages of the project. We would also like
+to thank all the teaching and nonteaching staff of Department of Computer Science
+and Engineering, Government Engineering College, Palakkad, for the sincere directions
+imparted and the cooperation in connection with the project.
+Last, but not the least, We take pleasant privilege in expressing our heartful thanks to
+our friends who were of precious help in completing this project.
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+ii
+ABSTRACT
+Stegomalware is a type of malicious software hidden inside seemingly harmless files
+using steganography techniques. These files, commonly in formats like PNG, JPG,
+PDF, and DOCX, can bypass traditional antivirus systems, which often fail to detect
+hidden payloads due to the lack of obvious signatures or behaviors. This project aims to
+develop a detection system that can identify stegomalware in both image and document
+formats. The proposed approach combines static analysis (examining file features like
+entropy, pixel patterns, and metadata) with dynamic analysis (observing file behavior in
+a secure sandbox environment). Feature data from both methods will be used to train a
+machine learning model capable of distinguishing between clean and infected files. The
+system will be evaluated based on its accuracy, false positive rate, and general reliability
+across file types. If successful, this tool could enhance early-stage malware screening,
+especially in cybersecurity applications where traditional detection methods fall short.
+The outcome of this work has the potential to strengthen defense mechanisms against
+modern, covert attack vectors.
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CONTENTS
+ACKNOWLEDGEMENT i
+ABSTRACT ii
+LIST OF TABLES vi
+LIST OF FIGURES vii
+List of Abbreviations viii
+Chapter 1 : Introduction 1
+1.1 General Background . . . . . . . . . . . . . . . . . . . . . . 1
+1.2 Problem Statement . . . . . . . . . . . . . . . . . . . . . . . 1
+1.3 Objectives . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+1.4 Scope . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+1.5 Scheme of Work . . . . . . . . . . . . . . . . . . . . . . . . 2
+Chapter 2 : Literature Review 3
+2.1 A Comprehensive Survey on Stegomalware Detection in Dig-
+ital Media, Research Challenges, and Future Directions . . . 3
+2.2 Text Steganography Methods and Their Influence in Mal-
+ware: A Comprehensive Overview and Evaluation . . . . . . 3
+2.3 Entropy-Based Method for Malicious File Detection . . . . . 4
+2.4 A Deep Learning–Based Approach for Stegomalware Sani-
+tization in Digital Images . . . . . . . . . . . . . . . . . . . 4
+2.5 Combining Different Existing Methods for Describing Steganog-
+raphy Hiding Methods . . . . . . . . . . . . . . . . . . . . . 4
+2.6 Stegomalware: A Systematic Survey of Malware Hiding and
+Detection in Images, Machine Learning Models and Research
+Challenges . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+2.7 Deep Anomaly Detection with Outlier Exposure . . . . . . . 5
+2.8 Masked Contrastive Learning for Anomaly Detection . . . . 5
+2.9 A Comprehensive Pattern-Based Overview of Stegomalware 6
+2.10 A Novel Convolutional Neural Network for Image Steganal-
+ysis with Shared Normalization . . . . . . . . . . . . . . . . 6
+
+====PAGE====
+
+2.11 A Convolutional Neural Network to Detect Possible Hidden
+Data in Spatial Domain Images . . . . . . . . . . . . . . . . 7
+2.12 Exploring the Use of Static and Dynamic Analysis to Im-
+prove the Performance of the Mining Sandbox Approach for
+Android Malware Identification . . . . . . . . . . . . . . . . 7
+Chapter 3 : Methodology / Proposed Work 8
+3.1 Introduction . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+3.2 Theoretical / Computational Design . . . . . . . . . . . . . . 8
+3.3 Software Requirements Specification (SRS) . . . . . . . . . 9
+3.3.1 Purpose . . . . . . . . . . . . . . . . . . . . . . . . 9
+3.3.2 Scope . . . . . . . . . . . . . . . . . . . . . . . . . 9
+3.3.3 Overall Description . . . . . . . . . . . . . . . . . . 9
+3.3.4 Specific Requirements . . . . . . . . . . . . . . . . . 10
+3.4 Software Design Document (SDD) . . . . . . . . . . . . . . 10
+3.4.1 System Overview . . . . . . . . . . . . . . . . . . . 10
+3.4.2 System Architecture . . . . . . . . . . . . . . . . . . 11
+3.4.3 Architectural Components . . . . . . . . . . . . . . 11
+3.4.4 Module Design . . . . . . . . . . . . . . . . . . . . 11
+3.4.5 Data Design . . . . . . . . . . . . . . . . . . . . . . 12
+3.4.6 User Interface Design . . . . . . . . . . . . . . . . . 12
+3.5 Tools and Technologies . . . . . . . . . . . . . . . . . . . . 12
+3.6 Work Plan and Task Allocation . . . . . . . . . . . . . . . . 12
+3.7 Summary . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+Chapter 4 : RESULTS AND ANALYSIS 14
+4.1 Introduction . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+4.2 Experimental Setup . . . . . . . . . . . . . . . . . . . . . . 14
+4.3 Initial Findings . . . . . . . . . . . . . . . . . . . . . . . . . 14
+4.4 Model Performance Results . . . . . . . . . . . . . . . . . . 15
+4.4.1 Supervised Models . . . . . . . . . . . . . . . . . . 15
+4.4.2 Semi-Supervised Model . . . . . . . . . . . . . . . . 16
+4.4.3 Interpretation and Insights . . . . . . . . . . . . . . . 16
+4.5 Visual Analysis and Application Interface . . . . . . . . . . 17
+4.6 Discussion of Results . . . . . . . . . . . . . . . . . . . . . 18
+4.7 Summary . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+Chapter 5 : Conclusion and Future Scope 19
+5.1 Summary of Work . . . . . . . . . . . . . . . . . . . . . . . 19
+5.2 Key Findings and Contributions . . . . . . . . . . . . . . . . 19
+
+====PAGE====
+
+5.3 Future Scope . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+5.4 Final Conclusion . . . . . . . . . . . . . . . . . . . . . . . . 20
+REFERENCES 21
+
+====PAGE====
+
+LIST OF TABLES vi
+LIST OF TABLES
+3.1 Tools and Technologies Used . . . . . . . . . . . . . . . . . . . . . . . 12
+3.2 Task Allocation among Team Members . . . . . . . . . . . . . . . . . 12
+4.1 Performance of Supervised Models on the Test Set . . . . . . . . . . . 15
+4.2 Performance of Semi-Supervised RandomForest Model . . . . . . . . . 15
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+LIST OF FIGURES vii
+LIST OF FIGURES
+3.1 System Architecture of the Proposed Stegomalware Detection System . 11
+3.2 Gantt chart showing project work plan and task timeline. . . . . . . . . 13
+4.1 Comparison of LSB histograms, showing a slight alteration in the stego
+image’s LSB distribution. . . . . . . . . . . . . . . . . . . . . . . . . . 17
+4.2 The main interface for uploading an image for analysis. . . . . . . . . . 17
+4.3 Analysis result for a clean image, indicating no hidden data was detected. 18
+4.4 Analysis result showing steganography was successfully detected in an
+image. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+LIST OF ABBREVIATIONS
+1.AUC:Area Under the Curve
+2.CNN:Convolutional Neural Network
+3.ELF:Executable and Linkable Format
+4.FN:False Negative
+5.FP:False Positive
+6.LSB:Least Significant Bit
+7.NLP:Natural Language Processing
+8.OE:Outlier Exposure
+9.PE:Portable Executable
+10.ROC:Receiver Operating Characteristic
+11.TN:True Negative
+12.TP:True Positive
+13.UI:User Interface
+
+====PAGE====
+
+CHAPTER 1. INTRODUCTION 1
+CHAPTER 1
+INTRODUCTION
+In an era defined by vast digital connectivity, data has become one of the most valuable
+resources. However, with increased sharing and storage of information comes the grow-
+ing threat of cyberattacks. Among these emerging threats, stegomalware—malicious
+software hidden within ordinary media files using steganography—poses a unique chal-
+lenge. Unlike conventional malware, which can often be detected through signatures or
+heuristics, stegomalware conceals its payload within images or documents, allowing it
+to evade traditional antivirus systems.
+Our project, titled “Stegomalware Detection,” focuses on developing an intelligent
+detection system capable of identifying malicious content hidden within digital images.
+This work marks Phase 1 of the project, emphasizing image-based static analysis using
+machine learning techniques. Future extensions will incorporate document-based and
+dynamic analysis components.
+Through this initiative, we aim to contribute to the field of cybersecurity by creating
+a system that not only detects hidden threats but also strengthens the ability of users and
+organizations to safeguard sensitive data from covert cyberattacks.
+1.1 GENERAL BACKGROUND
+The rapid evolution of digital communication has transformed how information is cre-
+ated, shared, and stored. While these advancements have enhanced accessibility, they
+have also created new opportunities for cybercriminals to exploit vulnerabilities. Steganog-
+raphy—the art of concealing data within non-suspicious files—has been increasingly
+used by attackers to embed harmful code in image and document formats.
+1.2 PROBLEM STATEMENT
+To solve the problem of identifying hidden stegomalware in images and documents
+through an intelligent machine learning system.
+1.3 OBJECTIVES
+The objectives of the project are as follows:
+1. To prepare a dataset of benign and stego-embedded images for analysis and train-
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 1. INTRODUCTION 2
+ing.
+2. To design and train a Convolutional Neural Network (CNN) model for stegomal-
+ware detection.
+3. To analyze image features such as entropy, pixel irregularities, and metadata for
+effective classification.
+4. To evaluate model performance using metrics like accuracy and false-positive
+rate.
+5. To establish a foundation for extending detection to document formats and dy-
+namic analysis in the next phase.
+1.4 SCOPE
+This phase of the project focuses on detecting stegomalware in image file formats such
+as PNG and JPG. The work involves static analysis, where files are examined with-
+out execution, allowing the detection of hidden content based on visual and statistical
+irregularities.
+The system is designed to serve as a preliminary framework for a broader hybrid
+model that will later integrate document-based detection and sandbox-driven dynamic
+analysis. While this stage emphasizes accuracy and performance in image-based detec-
+tion, it also sets the groundwork for a scalable, multi-format detection system suitable
+for real-world cybersecurity applications.
+1.5 SCHEME OF WORK
+The project is carried out in several stages to ensure systematic development. Initially,
+a literature survey was conducted to study existing stegomalware detection methods
+and identify research gaps. Based on these insights, a dataset was generated containing
+both clean and stego images created using Least Significant Bit (LSB) embedding tech-
+niques. The next step involved training a CNN-based model to classify input images
+as clean or infected. The model’s performance was analyzed using accuracy and other
+evaluation metrics.
+This phase successfully completes the static detection of image-based stegomalware.
+In Phase 2, the system will be extended to handle document formats (PDF, DOCX) and
+include dynamic analysis through sandbox execution for real-time detection. Together,
+these modules will form a comprehensive hybrid framework for advanced stegomalware
+detection.
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 2. LITERATURE REVIEW 3
+CHAPTER 2
+LITERATURE REVIEW
+This chapter provides a comprehensive review of key research papers that form the
+foundation of stegomalware detection. The literature covers a wide range of topics,
+from broad surveys and taxonomies to specific detection and sanitization methodologies
+using entropy analysis and deep learning.
+2.1 A Comprehensive Survey on Stegomalware Detection in Digital
+Media, Research Challenges, and Future Directions
+This paper provides an extensive survey on stegomalware, a category of malware that
+leverages steganography to conceal malicious payloads within benign-looking digital
+media files. Unlike conventional malware, stegomalware embeds harmful code inside
+images, audio, or video files to evade traditional detection mechanisms. The authors
+present a detailed overview of stegomalware techniques, attack modes, and evasion
+strategies across different media types. Additionally, the study reviews notable case
+studies, available tools, and benchmark datasets used for stegomalware detection. It
+further evaluates the limitations of existing steganalysis methods and identifies key
+research gaps, such as the need for media-specific detection models and adaptive de-
+fenses against evolving concealment strategies. This comprehensive review thus serves
+as a strong foundation for understanding the state of research and future directions in
+stegomalware analysis and countermeasures [1].
+2.2 Text Steganography Methods and Their Influence in Malware: A
+Comprehensive Overview and Evaluation
+This paper explores the intersection of text steganography and malware development,
+emphasizing how textual data can be exploited to embed and transmit hidden malicious
+content. The authors categorize text steganography techniques into four major classes:
+insertion, substitution, permutation, and generation, and experimentally evaluate each
+category using cover texts of varying lengths and formats. Their evaluation considers
+metrics such as capacity, imperceptibility, robustness, and computational complexity.
+Real-world case studies demonstrate that although numerous text-based hiding meth-
+ods exist, only a few are practically adopted in malicious attacks. The study also high-
+lights the increasing potential of machine learning and large language models to auto-
+mate text-based data concealment. The findings provide crucial insights into both the
+strengths and weaknesses of text steganography methods and outline potential counter-
+measures for detecting text-based stegomalware [2].
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 2. LITERATURE REVIEW 4
+2.3 Entropy-Based Method for Malicious File Detection
+This study presents an entropy-driven approach for detecting malicious and encrypted
+files, particularly those generated by ransomware attacks. Traditional detection tech-
+niques often struggle to distinguish between encrypted and compressed files due to
+similar Shannon entropy characteristics. To address this limitation, the authors propose
+a model that enhances file identification using a combination of three entropy algorithms
+integrated with a threat tree–based test case generation model. This method analyzes the
+unique entropy signatures of encrypted file headers to differentiate between malicious
+and benign files effectively. The model’s performance is evaluated using accuracy mea-
+sures such as True Positive, True Negative, False Positive, and False Negative rates. The
+results indicate that this approach can successfully distinguish ransomware-encrypted
+files from regular compressed archives, providing a promising direction for early-stage
+malware detection and forensic analysis [3].
+2.4 A Deep Learning–Based Approach for Stegomalware Sanitiza-
+tion in Digital Images
+This paper introduces a deep learning–based sanitization technique aimed at neutral-
+izing stegomalware embedded in digital images. The proposed model employs an en-
+hanced U-Net–like autoencoder architecture to remove hidden malicious payloads with-
+out degrading image quality. Comparative evaluations against traditional approaches,
+such as JPEG transcoding and Gaussian noise addition, demonstrate the superior perfor-
+mance of the U-Net–based sanitization model in disrupting concealed data. Experimen-
+tal results reveal that the model can effectively prevent payload recovery while main-
+taining visual fidelity, making it suitable for practical deployment in security pipelines.
+By focusing on attack-agnostic mitigation, this work contributes to developing robust
+countermeasures capable of addressing diverse steganographic embedding schemes used
+by modern stegomalware [4].
+2.5 Combining Different Existing Methods for Describing Steganog-
+raphy Hiding Methods
+This paper addresses the lack of uniformity in describing steganography techniques and
+proposes a framework for the unified categorization of hiding methods. The authors
+emphasize that the proliferation of digital communication channels has led to overlap-
+ping terminologies and fragmented perspectives on steganographic mechanisms, com-
+plicating cybersecurity defenses. To mitigate this, the paper systematically reviews
+and integrates existing descriptive and taxonomic methods to form a comprehensive
+schema for classifying steganographic approaches, including those used in malware.
+Real-world examples are used to illustrate how the proposed taxonomy aids in un-
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 2. LITERATURE REVIEW 5
+derstanding how various steganographic techniques operate across different layers and
+media types. This structured description provides clarity for researchers and practition-
+ers, facilitating more consistent analysis and more effective detection strategies against
+covert communication and stegomalware [5].
+2.6 Stegomalware: A Systematic Survey of Malware Hiding and De-
+tection in Images, Machine Learning Models and Research Chal-
+lenges
+This survey explores stegomalware, where malware payloads are concealed within mul-
+timedia content such as images using steganography techniques. While traditional mal-
+ware detection focuses on executable file formats like Portable Executable (PE) and
+Executable and Linkable Format (ELF), stegomalware remains difficult to detect due to
+the subtlety of hidden data in benign-looking media. The paper bridges the gap between
+academic progress in image steganography and its real-world misuse for concealing
+malware. It provides an in-depth review of image-based hiding techniques, including
+modern GAN-based approaches, and analyzes deep learning models for image steganal-
+ysis. A detection framework tailored for enterprise-level anomaly-based stegomalware
+detection is proposed, emphasizing adaptable architecture across different network en-
+vironments. The study concludes by outlining future challenges and research directions
+for improving stegomalware detection accuracy and resilience [6].
+2.7 Deep Anomaly Detection with Outlier Exposure
+This work presents a novel approach to anomaly detection using the concept of Outlier
+Exposure (OE), where models are trained with auxiliary datasets containing outliers to
+improve generalization toward unseen anomalies. The method significantly enhances
+the ability of deep learning systems to distinguish between in-distribution and anoma-
+lous samples across image and text datasets. Experimental results demonstrate im-
+proved robustness and detection performance over conventional techniques. The con-
+cept of exposing models to diverse anomalous samples aligns well with stegomalware
+detection, as hidden or manipulated media often behave as outliers compared to normal
+data. Integrating such an approach can strengthen the capability of AI systems to rec-
+ognize previously unseen stegomalware patterns and reduce false negatives in detection
+[7].
+2.8 Masked Contrastive Learning for Anomaly Detection
+This paper introduces a modified self-supervised learning approach called masked con-
+trastive learning, specifically designed to enhance anomaly detection performance. Un-
+like traditional contrastive learning that focuses on generic representation learning, the
+masked variant incorporates targeted masking strategies to learn features more sensi-
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 2. LITERATURE REVIEW 6
+tive to irregularities and deviations. Additionally, a self-ensemble inference mechanism
+is proposed to further refine anomaly predictions by combining outputs from multiple
+augmented representations. The results show substantial improvements over existing
+state-of-the-art methods. In the context of stegomalware detection, this approach can
+be effectively utilized to capture the subtle distortions and inconsistencies introduced
+by hidden malicious payloads in digital media, improving precision and robustness in
+classification [8].
+2.9 A Comprehensive Pattern-Based Overview of Stegomalware
+This study provides a detailed pattern-based analysis of stegomalware cases across var-
+ious digital media including image, audio, video, text, and network-based steganogra-
+phy. By examining over a hundred documented stegomalware incidents, it identifies
+recurring data-hiding methods and classifies them into recognizable patterns. The anal-
+ysis reveals that only a small subset of hiding techniques and communication protocols
+are frequently reused in real-world malware. This insight allows for the development
+of more targeted detection strategies focusing on these common patterns. The paper
+emphasizes the need for a standardized taxonomy of stegomalware behavior to aid fu-
+ture research and enhance defensive mechanisms capable of identifying both known
+and emerging stegomalware threats [9].
+2.10 A Novel Convolutional Neural Network for Image Steganalysis
+with Shared Normalization
+This paper presents a deep learning approach for image steganalysis, focusing on de-
+tecting hidden messages in images using Convolutional Neural Networks (CNNs). Tra-
+ditional batch normalization in CNNs is less effective for steganalysis due to the subtle
+statistical differences between cover and stego images, which are more similar than
+natural image variations. To address this, the authors propose a Shared Normalization
+(SN) technique that uses the same statistics across all training and test batches, improv-
+ing generalization compared to conventional batch normalization. Building on this, they
+design a CNN model incorporating SN layers, enabling more effective feature extrac-
+tion for paired learning scenarios. Experimental results demonstrate that this approach
+is stable and achieves superior performance in detecting state-of-the-art steganography.
+In the context of stegomalware detection, the method can enhance identification of im-
+ages carrying hidden malicious payloads, offering improved accuracy and robustness in
+classification.[10]
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 2. LITERATURE REVIEW 7
+2.11 A Convolutional Neural Network to Detect Possible Hidden Datain Spatial Domain Images
+This study introduces a CNN-based approach to detect hidden data in spatial domain
+images, aiming to improve on existing machine learning and CNN steganalysis meth-
+ods. The proposed method addresses classification accuracy and training stability issues
+by employing a three-phase process: pre-processing, feature extraction, and classifica-
+tion. In pre-processing, spatial rich model filters enhance the noise introduced by data
+hiding. For feature extraction, two-dimensional depthwise separable convolutions im-
+prove the signal-to-noise ratio, while regular convolutions capture local features. In the
+classification phase, multi-scale average pooling aggregates local features, followed by
+fully connected layers and softmax to produce class probabilities. Experimental results
+show improvements in detection accuracy of 4.6–10.2% and a reduction in training time
+by up to 30.81%. In the context of stegomalware detection, this approach can more re-
+liably identify images embedding hidden malicious payloads, enhancing both accuracy
+and efficiency in automated detection systems.[11]
+2.12 Exploring the Use of Static and Dynamic Analysis to Improve
+the Performance of the Mining Sandbox Approach for Android
+Malware Identification
+This paper investigates enhancing Android malware detection by combining static and
+dynamic analysis within a mining sandbox approach. The traditional mining sandbox
+method runs dynamic analysis on benign app versions to record sensitive API calls,
+flagging deviations in subsequent executions as potentially malicious. While dynamic
+analysis alone achieves approximately 70% accuracy, the authors explore how integrat-
+ing static analysis can improve performance. Two studies were conducted: the first
+isolated the effect of the DroidFax static analysis tool on app instrumentation, revealing
+that DroidFax alone detected 43.75% of malwares and boosted dynamic analysis per-
+formance; the second applied taint analysis via FlowDroid to identify source-sink paths,
+complementing the mining sandbox approach with results comparable to dynamic tools.
+In the context of stegomalware detection, these findings suggest that hybrid analysis
+combining static and dynamic methods can improve the identification of hidden mali-
+cious behaviors in mobile apps, increasing detection accuracy and robustness [12]
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 3. METHODOLOGY / PROPOSED WORK 8
+CHAPTER 3
+METHODOLOGY / PROPOSED WORK
+3.1 Introduction
+TheStegomalware Detection Systemaims to detect hidden data within digital images
+by integrating static and dynamic analysis with semi-supervised learning. This chapter
+describes the theoretical design, the system’s functional and non-functional require-
+ments (SRS), and the detailed architectural design (SDD). Together, these define how
+the system is conceptualized, structured, and implemented.
+3.2 Theoretical / Computational Design
+The computational workflow focuses on integrating data preprocessing, feature
+extraction, model training, and continuous feedback loops to improve accuracy
+and adaptability. The proposed approach uses a hybrid pipeline—combining
+static and dynamic analysis to effectively detect malicious steganographic pat-
+terns.
+•Input Files:The system accepts images (clean or stego) for analysis.
+•Preprocessing:Extracts metadata and prepares image data for deeper inspection.
+Includes normalization and resizing.
+•Static Analysis:Examines structural properties (headers, pixel distributions, en-
+tropy, and metadata).
+•Dynamic Analysis:Executes files in a sandbox to capture behavioral patterns
+and detect potential payloads.
+•Feature Fusion:Combines results from both analyses into a unified feature vec-
+tor.
+•Machine Learning Model:Uses semi-supervised learning to classify files as
+CLEAN or STEGO.
+•Feedback Loop:Continuously retrains the model using new labeled data to en-
+hance detection accuracy.
+This hybrid methodology ensures both adaptability and robustness, enabling detec-
+tion even against evolving stegomalware techniques.
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 3. METHODOLOGY / PROPOSED WORK 9
+3.3 Software Requirements Specification (SRS)
+3.3.1 Purpose
+The SRS defines the objectives, scope, and operational requirements of the Stegoma-
+lware Detection System. It ensures all project stakeholders—developers, testers, and
+users—share a common understanding of what the system must deliver.
+3.3.2 Scope
+The system detects hidden malware within digital media files using steganography
+detection techniques combined with machine learning. It performs both static (non-
+execution-based) and dynamic (sandbox-based) analyses to classify files as clean or
+stego-infected.
+3.3.3 Overall Description
+(i) Product Perspective
+The product acts as an AI-powered malware analysis framework capable of handling
+image and document files. It integrates static feature extraction, dynamic execution
+monitoring, and machine learning-based classification.
+(ii) Product Functions
+• Upload and analyze image/document files.
+• Perform static and dynamic analysis.
+• Classify files using trained ML models.
+• Generate real-time reports and confidence scores.
+(iii) User Characteristics
+• Security researchers investigating covert malware.
+• Students and developers testing steganography detection.
+(iv) Constraints
+• Requires Python environment with Flask, Streamlit, and PyTorch.
+• Dynamic analysis depends on sandbox configuration.
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 3. METHODOLOGY / PROPOSED WORK 10
+3.3.4 Specific Requirements
+(i) Functional Requirements
+• User login and authentication.
+• File upload and verification.
+• Static and dynamic stegomalware analysis.
+• Real-time classification and visualization.
+• Report generation and download.
+(ii) Non-Functional Requirements
+• Accuracy≥90%.
+• Response time<5 seconds for static analysis.
+• Secure user data handling.
+• Modular and portable architecture.
+3.4 Software Design Document (SDD)
+3.4.1 System Overview
+The Stegomalware Detection System integrates several modules—data preprocessing,
+static and dynamic analysis, machine learning classification, and result visualization.
+The overall architecture ensures modularity, scalability, and robustness.
+1. User logs into the system.
+2. User uploads files for analysis.
+3. Static and dynamic analyses are performed.
+4. Results are combined for hybrid classification.
+5. Reports are generated and displayed to the user.
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 3. METHODOLOGY / PROPOSED WORK 11
+3.4.2 System Architecture
+Figure 3.1: System Architecture of the Proposed Stegomalware Detection System
+3.4.3 Architectural Components
+•Frontend (Streamlit):Web interface for uploading files and viewing results.
+•Backend (Flask):Manages requests, coordinates analyses, and serves APIs.
+•Analysis Engine:Performs both static and dynamic evaluations.
+•Machine Learning Module (PyTorch):Trains and predicts classification re-
+sults.
+•Database:Stores user credentials, results, and retraining data.
+3.4.4 Module Design
+•Module 1: User Authentication– Handles login and secure access.
+•Module 2: File Upload– Validates and stores uploaded files.
+•Module 3: Static Detection– Extracts features and predicts hidden payloads.
+•Module 4: Dynamic Detection– Executes files in a sandbox and records runtime
+behavior.
+•Module 5: Hybrid Analysis– Combines outputs to form a comprehensive de-
+tection report.
+•Module 6: Reporting and Visualization– Generates user-friendly visual sum-
+maries and downloadable reports.
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 3. METHODOLOGY / PROPOSED WORK 12
+3.4.5 Data Design
+• Static features: pixel intensity histograms, entropy, metadata.
+• Dynamic features: process, network, and system activity logs.
+3.4.6 User Interface Design
+The Streamlit UI enables:
+• Login and authentication.
+• File upload and selection of analysis type.
+• Real-time detection output with confidence scores.
+3.5 Tools and Technologies
+Category Tools / Technologies Purpose / Usage
+Programming Lan-
+guagePython Core language for ML and backend de-
+velopment.
+Frameworks Flask, Streamlit Backend APIs and frontend interface.
+ML Libraries PyTorch, Scikit-learn Model training and evaluation.
+Deployment Docker Containerization and reproducible envi-
+ronment.
+Version Control Git & GitHub Code versioning and collaboration.
+Table 3.1: Tools and Technologies Used
+3.6 Work Plan and Task Allocation
+Member Role Responsibilities
+Diya Dataset Collection Prepared dataset of 5000+ clean and stego
+images.
+Arya Feature Extraction Implemented LSB encoding, decoding,
+and feature research.
+Meghna Model Development Trained semi-supervised ML models,
+optimized performance, and integrated
+pipeline.
+Aneeta UI & Documentation Built Streamlit frontend and prepared re-
+ports.
+Table 3.2: Task Allocation among Team Members
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 3. METHODOLOGY / PROPOSED WORK 13
+Figure 3.2: Gantt chart showing project work plan and task timeline.
+3.7 Summary
+This chapter consolidated the complete methodology for the Stegomalware Detection
+System—from theoretical design to requirements (SRS) and architectural design (SDD).
+By merging static and dynamic analyses under a semi-supervised learning framework,
+the system provides an adaptable, efficient, and scalable approach to modern stegomal-
+ware detection.
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 4
+RESULTS AND ANALYSIS
+4.1 Introduction
+This chapter presents the experimental results for the Stegomalware Detection System.
+The primary objective is to evaluate the performance of the machine learning models
+developed in Chapter 5. We analyze the effectiveness of both the baseline supervised
+model and the enhanced semi-supervised model, focusing on the model’s ability to
+correctly identify the minority class (stego images) in an imbalanced dataset.
+4.2 Experimental Setup
+Hardware and Software:All experiments were conducted on a system with an Intel
+Core i7 processor, 16GB RAM, and running a Windows 11 operating system. The
+implementation was done in Python 3.9 using libraries such as scikit-learn, OpenCV ,
+and Streamlit.
+Dataset:The labeled dataset consisted of 2,259 images (1,759 clean and 500 stego).
+An additional set of 500 unlabeled images was used for the semi-supervised learning
+phase.
+Training Split:The labeled dataset was split into a 75% training set and a 25%
+testing set to evaluate the models’ performance on unseen data.
+4.3 Initial Findings
+During the early development phase, a subset of approximately 2000 images (balanced
+between clean and stego) was analyzed to identify potential distinguishing characteris-
+tics. Visual inspection of the images and their Least Significant Bit (LSB) distributions
+revealed noticeable statistical variations. Stego images displayed subtle but consistent
+shifts in the ratio of 0s and 1s in the LSB positions, which formed the basis for the
+feature set used in the machine learning models.
+•Class Imbalance Considerations:Even in the initial subset, it became appar-
+ent that the stego class was the minority, indicating that standard accuracy met-
+rics could be misleading. Precision, recall, and F1-score were identified as more
+meaningful evaluation metrics for this task.
+•Noise and Variability:Images from different sources exhibited varying levels of
+
+====PAGE====
+
+CHAPTER 4. RESULTS AND ANALYSIS 15
+compression and noise. While high-resolution, uncompressed images made stego
+patterns more apparent, low-quality compressed images occasionally obscured
+LSB variations, highlighting a potential limitation for real-world deployment.
+•Classifier Behavior:Initial experiments with Logistic Regression, RandomFor-
+est, and SVM showed that ensemble methods like RandomForest handled the
+subtle feature differences better, achieving over 83% accuracy on the subset. Lo-
+gistic Regression often misclassified borderline cases, reinforcing the need for
+more sophisticated or ensemble approaches.
+•Semi-Supervised Potential:Preliminary tests suggested that incorporating un-
+labeled images could allow the model to learn patterns that are not explicitly
+labeled, potentially improving detection for subtle or less common stego manip-
+ulations.
+These initial findings provided critical insights that guided the choice of feature en-
+gineering, model selection, and evaluation metrics for the subsequent phases of the
+project. They confirmed that even simple pixel-level features carry meaningful signals
+and that semi-supervised strategies could be highly valuable in addressing class imbal-
+ance and enhancing model generalization.
+4.4 Model Performance Results
+The performance of the supervised and semi-supervised models is summarized in Table
+4.1 and Table 4.2.
+Model Accuracy Precision
+(Stego)Recall
+(Stego)F1-Score
+(Stego)AUC
+Logistic Regression 0.81 0.65 0.55 0.59 0.75
+RandomForest 0.92 0.88 0.81 0.84 0.91
+Table 4.1: Performance of Supervised Models on the Test Set
+Model Accuracy Precision
+(Stego)Recall
+(Stego)F1-Score
+(Stego)AUC
+RandomForest 0.95 0.90 0.91 0.90 0.96
+Table 4.2: Performance of Semi-Supervised RandomForest Model
+4.4.1 Supervised Models
+As seen in Table 4.1, the RandomForest classifier outperformed Logistic Regression
+across all metrics. Logistic Regression achieved an overall accuracy of 0.81 but showed
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 4. RESULTS AND ANALYSIS 16
+relatively low recall (0.55) for the stego class, indicating that it missed nearly half of
+the stego images. This is a direct consequence of the class imbalance and the model’s
+limited capacity to capture subtle pixel-level deviations.
+In contrast, RandomForest achieved 0.92 accuracy, with a recall of 0.81 for stego
+images. The higher recall demonstrates the ensemble model’s ability to better identify
+minority class samples, while the strong precision (0.88) confirms that false positives
+remained low. The F1-score of 0.84 indicates a balanced performance between preci-
+sion and recall, making RandomForest a more suitable choice for this detection task.
+4.4.2 Semi-Supervised Model
+The semi-supervised RandomForest model, summarized in Table 4.2, showed further
+improvement in all key metrics. Accuracy increased to 0.95, while the recall for stego
+images improved to 0.91. This is a critical enhancement, as it reduces the likelihood
+of missing stego images, which are the primary target of detection. Precision also in-
+creased slightly to 0.90, demonstrating that the inclusion of unlabeled data did not intro-
+duce significant noise. The F1-score of 0.90 reflects an overall balanced performance,
+while the AUC of 0.96 indicates excellent discrimination capability between clean and
+stego classes.
+4.4.3 Interpretation and Insights
+The results highlight several important observations:
+• Ensemble methods like RandomForest are highly effective for stego detection due
+to their ability to capture complex interactions between pixel-level features.
+• Semi-supervised learning provides tangible benefits in scenarios with limited la-
+beled data and class imbalance, improving the model’s recall and overall robust-
+ness.
+• While accuracy alone is often used as a performance metric, in this context, pre-
+cision, recall, and F1-score for the minority stego class are more meaningful in-
+dicators of real-world effectiveness.
+• The consistently high AUC values across models indicate that the selected feature
+set, particularly LSB-based pixel features, contains strong discriminative infor-
+mation for detecting steganography.
+Overall, these results validate both the choice of features and the modeling strategy.
+They also establish a strong foundation for deploying the detection system in real-world
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 4. RESULTS AND ANALYSIS 17
+applications, where correctly identifying stego images is far more critical than optimiz-
+ing for overall accuracy.
+4.5 Visual Analysis and Application Interface
+In addition to the quantitative metrics, a visual inspection of the LSB histograms and the
+final application provides qualitative evidence of the system’s effectiveness. Figure 4.1
+compares the LSB histogram of the red channel for a stego image versus a clean image.
+A subtle shift in the ratio of 0s and 1s is visible, which is the pattern our machine
+learning model learns to detect.
+(a) Red Channel LSB Histogram of a Clean
+Image.
+(b) Red Channel LSB Histogram of a Stego
+Image.
+Figure 4.1: Comparison of LSB histograms, showing a slight alteration in the stego
+image’s LSB distribution.
+The system was integrated into a user-friendly web interface using Streamlit. The
+following figures demonstrate the complete user workflow. This confirms the successful
+deployment of the trained model into a practical, real-time tool.
+Figure 4.2: The main interface for uploading an image for analysis.
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 4. RESULTS AND ANALYSIS 18
+Figure 4.3: Analysis result for a clean image, indicating no hidden data was detected.
+Figure 4.4: Analysis result showing steganography was successfully detected in an
+image.
+4.6 Discussion of Results
+The quantitative and qualitative results align to demonstrate the success of the project.
+The RandomForest classifier significantly outperformed Logistic Regression, and the
+introduction of semi-supervised learning provided a notable improvement in recall (from
+0.81 to 0.91). This enhancement is critical, as it indicates the model is less likely to miss
+an actual threat. The visual evidence from the Streamlit application confirms that this
+high performance translates into a reliable and usable tool.
+4.7 Summary
+The evaluation demonstrated that the implemented system is highly effective. The semi-
+supervised RandomForest model achieved a high F1-Score of 0.90 and a Recall of 0.91
+for the stego class, confirming its ability to reliably detect hidden data. The visual
+results from the application interface validate its practical utility.
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+CHAPTER 5
+CONCLUSION AND FUTURE SCOPE
+5.1 Summary of Work
+This project successfully designed, implemented, and evaluated asemi-supervised ma-
+chine learning systemfor detecting LSB-based stegomalware in digital images. The
+primary objective was to build arobust classifiercapable of identifying hidden data,
+even within a highly imbalanced dataset where stego images constitute a small minority.
+The system architecture integrates:
+• LSB histogram feature extraction,
+• Semi-supervised training using a Random Forest classifier, and
+• A real-time prediction engine.
+Finally, aStreamlit-based web applicationwas developed to provide an interactive
+interface, demonstrating the practical applicability of the proposed solution.
+5.2 Key Findings and Contributions
+The main contributions and findings of this work are:
+•An Effective Detection Pipeline:A complete workflow from image preprocess-
+ing and feature extraction to model training and real-time prediction was success-
+fully implemented.
+•Improved Minority Class Detection:The semi-supervised learning approach
+mitigated class imbalance issues, improving recall for stego images from 0.81 to
+0.91, significantly enhancing detection of hidden threats.
+•A Practical Prototype:The Streamlit web application serves as a tangible proof-
+of-concept, bridging the gap between theoretical research and a usable tool for
+single-image analysis.
+5.3 Future Scope
+Although the current system is effective for LSB steganography, the following direc-
+tions can extend its capabilities and robustness:
+
+====PAGE====
+
+CHAPTER 5. CONCLUSION AND FUTURE SCOPE 20
+•Advanced Feature Extraction with CNNs:Transition from handcrafted LSB
+features to deep learning models, particularly Convolutional Neural Networks
+(CNNs), for automatic learning of complex spatial and statistical features.
+•Expansion to Other Media Types:Extend detection beyond static images to
+videos (temporal steganography), audio files, and document formats (PDF, DOCX).
+•Enlarging and Diversifying the Dataset:Build a larger, more varied dataset
+containing images with different steganography techniques to improve model
+generalization and robustness.
+•Batch Analysis and Visualization:Enhance the Streamlit application to support
+bulk image uploads, generate detection reports, and visualize stego regions with
+heatmaps or interactive graphics.
+•Integration with Security Systems:Deploy the system in cybersecurity moni-
+toring tools to flag suspicious files in real time and provide automated alerts for
+potential stegomalware threats.
+5.4 Final Conclusion
+In conclusion, this project successfullyachieved its goalof developing a practical and
+effective system for detecting LSB steganography. By combiningrobust feature en-
+gineeringwith asemi-supervised machine learning model, the system delivers high
+accuracy and high recall for identifying hidden data.
+The work provides asolid foundationfor future research and development in the do-
+main of cybersecurity and stegomalware detection, paving the way for more advanced
+and generalized detection frameworks capable of handling diverse media types and em-
+bedding techniques.
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+REFERENCES 21
+REFERENCES
+[1] L. T. Badar, B. Carminati, and E. Ferrari, “A comprehensive survey on stegomal-
+ware detection in digital media, research challenges and future directions,”Signal
+Processing, vol. 231, p. 109888, 2025.
+[2] M. Kn ¨ochel and S. Karius, “Text steganography methods and their influence in
+malware: A comprehensive overview and evaluation,” inProc. 2024 ACM Work-
+shop on Information Hiding and Multimedia Security (IH&MMSec ’24), Baiona,
+Spain, Jun. 2024, pp. 1–12.
+[3] M. E. Zainodin, Z. Zakaria, R. Hassan, and Z. Abdullah, “Entropy-based detection
+of encrypted content in digital files: A case study on PDF malware,”International
+Journal on Informatics Visualization, vol. 7, no. 1, pp. 123–130, 2023.
+[4] A. Liguori, M. Zuppelli, D. Gallo, M. Guarascio, and L. Caviglione, “A deep
+learning-based approach for stegomalware sanitization in digital images,”Journal
+of Intelligent Information Systems, 2025.
+[5] S. Wendzel, C. Kr ¨atzer, J. Dittmann, L. Caviglione, A. Mileva, T. Schmidbauer, C.
+Vielhauer, and S. Zander, “Combining different existing methods for describing
+steganography hiding methods,”GI Digital Library, 2023.
+[6] R. Chaganti, V . Ravi, M. Alazab, and T. D. Pham, “Stegomalware: A systematic
+survey of malware hiding and detection in images, machine learning models and
+research challenges,”ResearchGate preprint, 2021.
+[7] D. Hendrycks, M. Mazeika, and T. Dietterich, “Deep anomaly detection with out-
+lier exposure,”arXiv preprint arXiv:1812.04606, 2019.
+[8] H. Cho, J. Seol, and S. Lee, “Masked contrastive learning for anomaly detection,”
+arXiv preprint arXiv:2105.08793, 2021.
+[9] F. Strachanski, D. Petrov, T. Schmidbauer, and S. Wendzel, “A comprehensive
+pattern-based overview of stegomalware,” inProc. 19th Int. Conf. Availability,
+Reliability and Security (ARES), 2024.
+[10] S. Wu, S.-h. Zhong, and Y . Liu, “A novel convolutional neural network for image
+steganalysis with shared normalization,” 2025.
+[11] J. De La Croix Ntivuguruzwa and T. Ahmad, “A convolutional neural network to
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+
+REFERENCES 22
+detect possible hidden data in spatial domain images,”Cybersecurity, 2023.
+[12] R. Author(s), “Exploring the use of static and dynamic analysis to improve the
+performance of the mining sandbox approach for Android malware identification,”
+arXiv preprint arXiv:2109.06613, 2021.
+Stegomalware Detection 2025 Govt. Engineering College Palakkad
+
+====PAGE====
+

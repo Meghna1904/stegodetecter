@@ -18,16 +18,16 @@ const Dashboard: React.FC = () => {
             }, 16);
         };
         animate(setAnalyzeCount, 3, 800);
-        animate(setEmbedCount, 4, 1000);
-        animate(setSupportedCount, 3, 700);
-        animate(setModelCount, 5, 1200);
+        animate(setEmbedCount, 5, 1000);
+        animate(setSupportedCount, 4, 700);
+        animate(setModelCount, 6, 1200);
     }, []);
 
     const features = [
         {
             icon: 'fa-microscope',
             title: 'Threat Analysis',
-            desc: 'Multi-model detection combining Static CNN analysis with Dynamic behavioral simulation for images, audio & PDFs.',
+            desc: 'Multi-model detection combining Static CNN analysis with Dynamic behavioral simulation for images, audio, PDFs & DOCX.',
             link: '/',
             linkText: 'Analyze File',
             color: 'var(--primary-color)',
@@ -35,7 +35,7 @@ const Dashboard: React.FC = () => {
         {
             icon: 'fa-lock',
             title: 'Secure Embedding',
-            desc: 'Hide confidential messages inside images (4 methods), audio (.wav LSB), or PDF metadata — all password-protected.',
+            desc: 'Hide confidential messages inside images (4 methods), audio (.wav LSB), PDF metadata, or DOCX comments — all password-protected.',
             link: '/embed',
             linkText: 'Embed Message',
             color: '#1d5dff',
@@ -43,7 +43,7 @@ const Dashboard: React.FC = () => {
         {
             icon: 'fa-magnifying-glass-chart',
             title: 'Payload Extraction',
-            desc: 'Recover and decrypt hidden payloads from suspected Stego files. Works with all supported carrier formats.',
+            desc: 'Recover and decrypt hidden payloads from suspected Stego files. Works with images, audio, PDF and DOCX carriers.',
             link: '/extract',
             linkText: 'Extract Payload',
             color: '#ff3366',
@@ -59,7 +59,7 @@ const Dashboard: React.FC = () => {
         {
             icon: 'fa-brain',
             title: '⚡ XAI Explainability',
-            desc: 'Grad-CAM heatmaps for images, SHAP for PDF, and LIME for audio — see exactly WHY the model flagged a file.',
+            desc: 'Grad-CAM heatmaps for images, SHAP for PDF & DOCX, and LIME for audio — see exactly WHY the model flagged a file.',
             link: '/explain',
             linkText: 'Try XAI Analysis',
             color: '#ffbd2e',

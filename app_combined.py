@@ -21,7 +21,8 @@ from pdf_stego import predict_pdf, embed_pdf, extract_pdf
 from explain_xai import compute_gradcam, compute_shap_pdf, compute_lime_audio
 from audio_stego import extract_features as extract_audio_features
 from pdf_stego import extract_pdf_features, extract_dynamic_features
-from sandbox_sim import dynamic_analyze_pdf, dynamic_analyze_audio
+from sandbox_sim import dynamic_analyze_pdf, dynamic_analyze_audio, dynamic_analyze_docx
+from docx_stego import predict_docx, embed_docx, extract_docx, extract_docx_features
 
 app = Flask(__name__)
 CORS(app) # Allow frontend to communicate
@@ -348,6 +349,33 @@ def _two_stage_pdf(filepath):
     return final_v, static_v, dynamic_v, static_reason, dynamic_reason
 
 
+def _two_stage_docx(filepath):
+    """DOCX: Static = RF structural features, Dynamic = payload/macro/VBA sandbox analysis."""
+    # Static stage
+    static_v = "CLEAN"
+    static_reason = "DOCX structural features appear within normal ranges."
+    try:
+        verdict, details, features = predict_docx(filepath)
+        static_v = verdict.upper()
+        if details:
+            static_reason = " | ".join(d for d in details if d.startswith(("⚠", "✅", "ℹ", "Static")))
+        if not static_reason:
+            static_reason = details[0] if details else "Static analysis complete."
+    except Exception as e:
+        static_reason = f"Static model error: {str(e)}"
+
+    # Dynamic stage
+    dynamic_v = "CLEAN"
+    dynamic_reason = "No stego markers, VBA macros, or malicious XML payloads detected."
+    try:
+        dynamic_v, dynamic_reason, sandbox_result = dynamic_analyze_docx(filepath)
+    except Exception as e:
+        dynamic_reason = f"Sandbox analysis error: {str(e)}"
+
+    final_v = two_stage_verdict(static_v, dynamic_v)
+    return final_v, static_v, dynamic_v, static_reason, dynamic_reason
+
+
 # ------------------------
 # ROUTES
 # ------------------------
@@ -394,6 +422,8 @@ def api_predict(file_type):
             final_v, static_v, dynamic_v, s_reason, d_reason = _two_stage_audio(filepath)
         elif file_type == "pdf":
             final_v, static_v, dynamic_v, s_reason, d_reason = _two_stage_pdf(filepath)
+        elif file_type == "docx":
+            final_v, static_v, dynamic_v, s_reason, d_reason = _two_stage_docx(filepath)
         else:
             return jsonify({"error": "Invalid file type"}), 400
 
@@ -410,6 +440,11 @@ def api_predict(file_type):
         import traceback
         traceback.print_exc()
         return jsonify({"error": f"Internal Server Error: {str(e)}"}), 500
+
+@app.route("/api/health", methods=["GET", "POST"])
+def api_health():
+    """Silent health check for the Chrome extension popup."""
+    return jsonify({"status": "ok"}), 200
 
 @app.route("/api/scan_local", methods=["POST"])
 def api_scan_local():
@@ -432,6 +467,8 @@ def api_scan_local():
             final_v, static_v, dynamic_v, s_reason, d_reason = _two_stage_audio(filepath)
         elif file_type == "pdf":
             final_v, static_v, dynamic_v, s_reason, d_reason = _two_stage_pdf(filepath)
+        elif file_type == "docx":
+            final_v, static_v, dynamic_v, s_reason, d_reason = _two_stage_docx(filepath)
         else:
             return jsonify({"error": "Invalid file type"}), 400
 
@@ -492,6 +529,8 @@ def api_embed(file_type):
             embed_audio(filepath, output_path, message, password)
         elif file_type == "pdf":
             embed_pdf(filepath, output_path, message, password)
+        elif file_type == "docx":
+            embed_docx(filepath, output_path, message, password)
         else:
             return jsonify({"error": "Invalid file type"}), 400
             
@@ -525,6 +564,8 @@ def api_extract(file_type):
             extracted_message = extract_audio(filepath, password)
         elif file_type == "pdf":
             extracted_message = extract_pdf(filepath, password)
+        elif file_type == "docx":
+            extracted_message = extract_docx(filepath, password)
         else:
             return jsonify({"error": "Invalid file type"}), 400
             
@@ -615,13 +656,64 @@ def api_explain(file_type):
                 "findings": findings,
             })
 
+        elif file_type == "docx":
+            from explain_xai import compute_shap_docx
+            import docx_stego as _ds
+            # Ensure models are loaded
+            _ds._load_models()
+            # 2-stage verdict
+            final_v, static_v, dynamic_v, s_reason, d_reason = _two_stage_docx(filepath)
+            stage_details = build_details(file_type, static_v, dynamic_v, final_v, s_reason, d_reason)
+
+            # XAI: SHAP on the DOCX RF model (no scaler — model uses raw features)
+            features = extract_docx_features(filepath)
+            X = pd.DataFrame([features])[_ds.FEATURE_NAMES]
+            proba = _ds.rf_model.predict_proba(X)[0]
+            confidence = float(np.max(proba)) * 100
+            chart_b64, xai_findings = compute_shap_docx(_ds.rf_model, features)
+            findings = stage_details + ["", "━━━ SHAP Feature Analysis ━━━"] + xai_findings
+
+            return jsonify({
+                "verdict": final_v,
+                "confidence": round(confidence, 1),
+                "method": "SHAP",
+                "chart": chart_b64,
+                "findings": findings,
+            })
+
         else:
-            return jsonify({"error": "Invalid file type. Supported: image, audio, pdf"}), 400
+            return jsonify({"error": "Invalid file type. Supported: image, audio, pdf, docx"}), 400
 
     except Exception as e:
         import traceback
         traceback.print_exc()
         return jsonify({"error": f"Explanation failed: {str(e)}"}), 500
+
+
+# ─── Chrome Extension: delete flagged file on user confirmation ───────────────
+
+@app.route("/api/delete_file", methods=["POST"])
+def api_delete_file():
+    """
+    Called by the Chrome extension when the user clicks 'Delete File'
+    in the threat confirmation modal.
+    Body: { "path": "<absolute path to file>" }
+    """
+    data = request.get_json(silent=True) or {}
+    filepath = data.get("path", "").strip()
+
+    if not filepath:
+        return jsonify({"error": "No path provided"}), 400
+
+    # Safety: only delete files that actually exist and are real files
+    if not os.path.isfile(filepath):
+        return jsonify({"error": "File not found or not a regular file"}), 404
+
+    try:
+        os.remove(filepath)
+        return jsonify({"deleted": True, "path": filepath})
+    except Exception as e:
+        return jsonify({"deleted": False, "error": str(e)}), 500
 
 
 if __name__ == "__main__":
