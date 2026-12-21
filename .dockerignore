@@ -1,0 +1,8 @@
+**
+!preview/
+!preview/Dockerfile
+!preview/requirements.txt
+!preview/app.py
+!preview/image_model.py
+!image/
+!image/best_model.pth

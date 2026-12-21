@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: stegoguard-image-preview
+    runtime: docker
+    branch: codex/hosted-preview
+    dockerfilePath: ./preview/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: PREVIEW_ACCESS_KEY
+        generateValue: true
